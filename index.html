@@ -171,6 +171,25 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
  .card .act button{height:42px;font-size:9px;letter-spacing:.15em}
 }
 
+/* editorial product-name hierarchy — storefront cards only; Summer section stays untouched */
+.sec:not(.sum) .card h3{
+  margin-top:20px;
+  font:500 clamp(23px,2.15vw,29px)/.98 var(--serif);
+  letter-spacing:-.025em;
+  color:var(--k);
+  max-width:95%;
+}
+.sec:not(.sum) .card .pr{
+  margin-top:10px;
+  font:400 11px/1.2 var(--sans);
+  letter-spacing:.16em;
+  color:#777;
+}
+@media(max-width:600px){
+  .sec:not(.sum) .card h3{font-size:clamp(21px,5.7vw,25px);line-height:1.02;margin-top:16px}
+  .sec:not(.sum) .card .pr{font-size:10px;letter-spacing:.12em;margin-top:8px}
+}
+
 </style></head><body>
 <div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div>
 <header id="hd"><div class="nav"><a class="logo" href="#top">JUWAIRIA</a>
