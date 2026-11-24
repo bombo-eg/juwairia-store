@@ -153,6 +153,115 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
 .cp{box-shadow:0 16px 40px rgba(0,0,0,.14)}.m{background:#f3f3f3;border-radius:0}.m.u{background:var(--c)}
 .toast{font:400 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:15px 24px}
 @media(max-width:600px){.grid{gap:36px 14px}.act button{font-size:10px;letter-spacing:.06em}}
+
+/* JUWAIRIA — Egyptian Heritage / Contemporary Luxury */
+:root{
+  --w:#f8f6f1;
+  --k:#201d19;
+  --c:#80663d;
+  --g:#81796e;
+  --l:#e5ded2;
+  --gold:#a88a54;
+  --paper:#f1ece2;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Jost",system-ui,sans-serif;
+}
+body{background:var(--w);color:var(--k)}
+.bar{background:#211a15;color:#d9c49a;border-bottom:1px solid rgba(168,138,84,.55);letter-spacing:.22em}
+header,header.s{background:rgba(248,246,241,.97);border-bottom-color:rgba(168,138,84,.28);backdrop-filter:blur(14px)}
+.logo{color:#241d17;letter-spacing:.24em;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.links,.tools{color:#393128}
+.links a:after{background:var(--gold);height:1px}
+header .ic:hover{color:var(--gold)}
+.cnt{background:var(--gold);color:#fff}
+h1,h2,h3,.card h3{color:#28221b}
+h2{letter-spacing:.005em}
+.hero{background:#d9cdb9}
+.hero .ph{
+ background:
+  radial-gradient(ellipse at 76% 24%,rgba(255,248,226,.8),transparent 28%),
+  linear-gradient(115deg,rgba(44,34,25,.06),transparent 42%),
+  linear-gradient(135deg,#d9cbb4 0%,#eee7d9 48%,#c9b99f 100%);
+}
+.hero .ph:before{
+ content:"";position:absolute;inset:22px;
+ border:1px solid rgba(126,99,55,.42);pointer-events:none;
+ box-shadow:inset 0 0 0 7px rgba(255,255,255,.10);
+}
+.hero .ph:after{
+ content:"";position:absolute;right:9%;top:12%;width:clamp(100px,18vw,230px);aspect-ratio:1;
+ border:1px solid rgba(126,99,55,.25);border-radius:50%;
+ box-shadow:0 0 0 12px rgba(126,99,55,.045),0 0 0 26px rgba(126,99,55,.035);
+ pointer-events:none;
+}
+.hero .t{padding-bottom:clamp(36px,7vw,84px)}
+.hero h1{color:#211b15;text-shadow:0 1px 18px rgba(248,246,241,.22)}
+.hero p{color:#393128}
+.btn.dk{background:#241d17;border-color:#241d17}
+.btn.dk:hover,.btn:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.sec .head{border-bottom:1px solid rgba(168,138,84,.34);padding-bottom:16px;position:relative}
+.sec .head:after{
+ content:"";display:block;width:52px;height:8px;align-self:flex-end;flex:none;
+ background:repeating-linear-gradient(90deg,transparent 0 5px,var(--gold) 5px 6px,transparent 6px 10px);
+ opacity:.75;margin-bottom:4px;
+}
+.sec .head h2{position:relative}
+.ph{background:linear-gradient(145deg,#eee8dc,#d9cfbd);color:#766b5c}
+.cat .ph,.card .im .ph,.lf .ph,.two .ph,.wide .ph,.soc .ph{
+ background:
+  radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.62),transparent 48%),
+  linear-gradient(145deg,#eee8dc 0%,#d8cbb6 100%);
+}
+.cat .ph:after,.card .im .ph:after{
+ content:"";position:absolute;inset:10px;border:1px solid rgba(151,119,65,.32);pointer-events:none;
+}
+.cat b{color:#28221b;text-shadow:0 1px 12px rgba(255,255,255,.6)}
+.cat:hover .ph{background:linear-gradient(145deg,#8d744e,#4a3827)}
+.card .im .ph{transition:background .45s ease}
+.card:hover .im .ph{background:linear-gradient(145deg,#e7ddcc,#cbbb9f)}
+.card .im .ph span,.cat .ph span{position:relative;z-index:1}
+.card h3{letter-spacing:.01em}
+.card .pr{color:#6e5a3d}
+.card .act{border-color:rgba(128,102,61,.55)}
+.card .act button+button{border-left-color:rgba(128,102,61,.4)}
+.act button{background:var(--w)}
+.act button:hover,.chip.on,.chip:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.wl{background:rgba(248,246,241,.94);color:#57452e}
+.wl.on,.wl:hover{background:var(--gold);color:#fff}
+.filters .chip{border-color:#d8cdbb}
+.quiz{background:#211b16;color:#f7f1e7;border-top:1px solid #9b7b48;border-bottom:1px solid #9b7b48}
+.quiz h2,.quiz .res h2{color:#f5eddf}
+.quiz .opts button{border-color:rgba(190,161,108,.42)}
+.quiz .opts button:hover{background:#80663d;border-color:#b49a69}
+.prog{background:#514536}.prog i{background:#c4a66d}
+.tvs{background:radial-gradient(ellipse at 50% 0%,#493326 0%,#241612 58%);border-top:1px solid rgba(183,149,91,.6);border-bottom:1px solid rgba(183,149,91,.35)}
+.tv{box-shadow:0 30px 50px #0008,inset 0 2px 2px #d5b68b66,inset 0 -4px 8px #0006}
+.sum{background:#30231b;color:#f4ecdf;border-top:1px solid rgba(168,138,84,.55)}
+.sum h2{color:#f5ecdd}
+.sum .ph{background:linear-gradient(135deg,#6b5035,#34251b);color:#e6d5b7}
+.sum .btn{border-color:#c8ad7c;color:#f7edda}
+.sum .btn:hover{background:#c0a16b;border-color:#c0a16b;color:#211b16}
+.rev>div{border-top-color:rgba(168,138,84,.45)}
+.rev q{color:#30271f}
+.pop,.drawer,.mb,.cp{background:#fbf9f4;border-color:#e1d8c9}
+.drawer{color:var(--k)}
+.row{border-bottom-color:#e5ded2}
+.launch{background:#80663d;color:#fff}
+.launch:hover{background:#241d17}
+.m{background:#eee8dc}.m.u{background:#80663d}
+footer{background:#f1ece2;border-top:1px solid rgba(168,138,84,.42)}
+footer .logo{color:#241d17}
+footer a{color:#71685d}
+footer a:hover{color:#80663d}
+.toast{background:#241d17;border:1px solid rgba(168,138,84,.5)}
+::selection{background:#b49a69;color:#fff}
+@media(max-width:1180px){.links{background:#f8f6f1}}
+@media(max-width:600px){
+ .hero .ph:before{inset:12px}
+ .sec .head:after{width:30px}
+ .logo{letter-spacing:.18em}
+}
+
 </style></head><body>
 <div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div>
 <header id="hd"><div class="nav"><a class="logo" href="#top">JUWAIRIA</a>
