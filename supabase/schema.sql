@@ -156,3 +156,9 @@ $$;
 
 revoke all on function public.place_order(text,text,text,text,jsonb,text) from public;
 grant execute on function public.place_order(text,text,text,text,jsonb,text) to anon, authenticated;
+
+-- Explicit grants needed by the admin dashboard (RLS still restricts rows).
+grant select on public.profiles to authenticated;
+grant update on public.orders to authenticated;
+grant select on public.order_items to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
