@@ -154,6 +154,14 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
 .toast{font:400 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:15px 24px}
 @media(max-width:600px){.grid{gap:36px 14px}.act button{font-size:10px;letter-spacing:.06em}}
 
+
+/* Transparent homepage header over the hero; solid on scroll/hover */
+header#hd{background:transparent;border-bottom-color:transparent;box-shadow:none;transition:background-color .35s,border-color .35s,transform .35s}
+header#hd:not(.s) .links,header#hd:not(.s) .tools,header#hd:not(.s) .tl,header#hd:not(.s) .ic,header#hd:not(.s) .logo{color:#fff}
+header#hd:not(.s) .links a:after{background:#fff}
+header#hd.s{background:#fff;border-bottom-color:var(--l);box-shadow:0 4px 18px rgba(0,0,0,.04)}
+header#hd.s .links,header#hd.s .tools,header#hd.s .tl,header#hd.s .ic,header#hd.s .logo{color:var(--k)}
+header#hd.s .links a:after{background:var(--c)}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script></head><body>
 <div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div>
 <header id="hd"><div class="nav"><a class="logo" href="#top">JUWAIRIA</a>
