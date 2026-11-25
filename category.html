@@ -44,23 +44,23 @@ async function load(){
   const {data,error}=await db.from("products").select("id,name,category,price,image_url,stock,active").eq("active",true).order("created_at",{ascending:false});
   if(error)throw error;
   const demo=[
-   {name:"Nile Drop Necklace",category:"necklaces",price:2450},
-   {name:"Cartouche Pendant",category:"necklaces",price:3200},
-   {name:"Lotus Statement Collar",category:"necklaces",price:5900},
-   {name:"Scarab Studs",category:"earrings",price:1350},
-   {name:"Hoop Reverie",category:"earrings",price:1850},
-   {name:"Ankh Drop Earrings",category:"earrings",price:2750},
-   {name:"Sphinx Signet Ring",category:"rings",price:2900},
-   {name:"Thin Band Trio",category:"rings",price:1650},
-   {name:"Heartline Ring",category:"rings",price:1950},
-   {name:"Papyrus Cuff",category:"bracelets",price:3400},
-   {name:"Sunline Chain Bracelet",category:"bracelets",price:1550},
-   {name:"Eye of Horus Set",category:"sets",price:4800}
+   {id:1,name:"Nile Drop Necklace",category:"necklaces",price:2450},
+   {id:2,name:"Cartouche Pendant",category:"necklaces",price:3200},
+   {id:3,name:"Lotus Statement Collar",category:"necklaces",price:5900},
+   {id:4,name:"Scarab Studs",category:"earrings",price:1350},
+   {id:5,name:"Hoop Reverie",category:"earrings",price:1850},
+   {id:6,name:"Ankh Drop Earrings",category:"earrings",price:2750},
+   {id:7,name:"Sphinx Signet Ring",category:"rings",price:2900},
+   {id:8,name:"Thin Band Trio",category:"rings",price:1650},
+   {id:9,name:"Heartline Ring",category:"rings",price:1950},
+   {id:10,name:"Papyrus Cuff",category:"bracelets",price:3400},
+   {id:11,name:"Sunline Chain Bracelet",category:"bracelets",price:1550},
+   {id:12,name:"Eye of Horus Set",category:"sets",price:4800}
   ];
   const source=data&&data.length?data:demo;
   const rows=source.filter(p=>String(p.category||"").trim().toLowerCase()===key);
   if(!rows.length){root.innerHTML='<div class="empty">No pieces in this collection just yet.</div>';return}
-  root.innerHTML=rows.map(p=>'<article class="card">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder"></div>')+'<h2>'+esc(p.name)+'</h2><div class="price">'+money(p.price)+'</div></article>').join("");
+  root.innerHTML=rows.map(p=>'<a class="card" href="product.html?id='+encodeURIComponent(p.id)+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder"></div>')+'<h2>'+esc(p.name)+'</h2><div class="price">'+money(p.price)+'</div></a>').join("");
  }catch(e){console.error(e);root.innerHTML='<div class="empty">We couldn’t load this collection right now. Please refresh or <a href="index.html">return to JUWAIRIA</a>.</div>'}
 }
 load();
