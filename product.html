@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JUWAIRIA — Product</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<style>
+:root{--ink:#211915;--brown:#38251f;--gold:#ad8b5b;--muted:#827a74;--line:#e7e0d9;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:300 15px/1.65 var(--sans);background:#fff}a{color:inherit;text-decoration:none}
+.top{background:var(--brown);color:#fff;text-align:center;padding:10px 14px;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+header{height:86px;padding:0 clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font:500 38px/1 var(--serif);letter-spacing:.2em}.back{font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid;padding-bottom:4px}
+main{max-width:1240px;margin:auto;padding:clamp(36px,7vw,82px) clamp(20px,5vw,72px)}
+.crumb{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+.product{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:clamp(34px,7vw,100px);align-items:start}
+.visual{background:#f3f0ed;aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden}.visual img{width:100%;height:100%;object-fit:cover}.placeholder{font:400 42px var(--serif);color:#a69b91;text-align:center;padding:20px}
+.info{padding-top:clamp(4px,4vw,48px)}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(42px,5.5vw,68px)/.98 var(--serif);margin:16px 0}.price{font-size:15px;letter-spacing:.08em;margin:20px 0 26px}
+.description{color:#6f6761;max-width:440px;white-space:pre-line}.rule{height:1px;background:var(--line);margin:30px 0}
+.stock{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.add{width:100%;height:54px;border:0;background:var(--brown);color:#fff;font:400 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s}.add:hover{background:#63483a}.add:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted);margin-top:14px}.message{font-size:12px;color:#58704d;min-height:22px;margin-top:12px}
+@media(max-width:760px){header{height:70px}.logo{font-size:29px}.product{grid-template-columns:1fr;gap:28px}.info{padding-top:0}main{padding-top:28px}.visual{aspect-ratio:4/4.6}}
+</style>
+</head>
+<body>
+<div class="top">A little something, made to stay with you</div>
+<header><a class="logo" href="index.html">JUWAIRIA</a><a class="back" href="javascript:history.back()">← Back</a></header>
+<main>
+ <div class="crumb"><a href="index.html">Home</a> / <span id="category">Collection</span></div>
+ <section class="product" id="product"><div class="visual"><div class="placeholder">JUWAIRIA</div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
+</main>
+<script>
+const id=new URLSearchParams(location.search).get("id");
+const root=document.getElementById("product");
+const demos=[
+{id:1,name:"Nile Drop Necklace",category:"Necklaces",price:2450,description:"Gold-tone necklace",stock:10},
+{id:2,name:"Cartouche Pendant",category:"Necklaces",price:3200,description:"Elegant pendant necklace",stock:10},
+{id:3,name:"Lotus Statement Collar",category:"Necklaces",price:5900,description:"Statement necklace",stock:10},
+{id:4,name:"Scarab Studs",category:"Earrings",price:1350,description:"Classic stud earrings",stock:10},
+{id:5,name:"Hoop Reverie",category:"Earrings",price:1850,description:"Everyday gold-tone hoops",stock:10},
+{id:6,name:"Ankh Drop Earrings",category:"Earrings",price:2750,description:"Drop earrings",stock:10},
+{id:7,name:"Sphinx Signet Ring",category:"Rings",price:2900,description:"Statement signet ring",stock:10},
+{id:8,name:"Thin Band Trio",category:"Rings",price:1650,description:"Set of three bands",stock:10},
+{id:9,name:"Heartline Ring",category:"Rings",price:1950,description:"Minimal heartline ring",stock:10},
+{id:10,name:"Papyrus Cuff",category:"Bracelets",price:3400,description:"Adjustable cuff bracelet",stock:10},
+{id:11,name:"Sunline Chain Bracelet",category:"Bracelets",price:1550,description:"Delicate chain bracelet",stock:10},
+{id:12,name:"Eye of Horus Set",category:"Sets",price:4800,description:"Matching necklace and earrings",stock:10}
+];
+const money=n=>"EGP "+Number(n).toLocaleString("en-US");
+function esc(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function show(p){
+ if(!p){root.innerHTML='<div class="info"><h1>Piece not found</h1><a class="back" href="index.html">Return to JUWAIRIA</a></div>';return}
+ const name=p.name??p.n,cat=p.category??p.c??"Collection",price=p.price??p.p,desc=p.description??p.m??"",img=p.image_url??p.img??"",stock=Number(p.stock??10);
+ document.title="JUWAIRIA — "+name;document.getElementById("category").textContent=cat;
+ root.innerHTML='<div class="visual">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'">':'<div class="placeholder">JUWAIRIA</div>')+'</div><div class="info"><div class="eyebrow">'+esc(cat)+'</div><h1>'+esc(name)+'</h1><div class="price">'+money(price)+'</div><p class="description">'+esc(desc||"A considered JUWAIRIA piece, chosen to become part of your everyday story.")+'</p><div class="rule"></div><div class="stock">'+(stock>0?"Available":"Currently sold out")+'</div><button class="add" id="add" '+(stock<=0?"disabled":"")+'>Add to bag</button><div class="message" id="message"></div><p class="note">A timeless addition to your collection.</p></div>';
+ const btn=document.getElementById("add");
+ if(btn)btn.onclick=()=>{let bag={};try{bag=JSON.parse(localStorage.getItem("jb")||"{}")||{}}catch(e){}const key=String(p.id??id);if((Number(bag[key])||0)+1>stock){document.getElementById("message").textContent="Not enough stock available.";return}bag[key]=(Number(bag[key])||0)+1;localStorage.setItem("jb",JSON.stringify(bag));document.getElementById("message").textContent="Added to your bag.";btn.textContent="Added to bag";};
+}
+async function load(){
+ const demo=demos.find(p=>String(p.id)===String(id));
+ try{
+  const cfg=window.JUWAIRIA_SUPABASE;
+  if(cfg&&window.supabase&&id){const db=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await db.from("products").select("id,name,category,price,description,image_url,stock,active").eq("id",id).eq("active",true).maybeSingle();if(error)throw error;if(data){show(data);return}}
+ }catch(e){console.error("Product detail load:",e)}
+ show(demo);
+}
+load();
+</script>
+</body></html>
