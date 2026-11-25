@@ -188,7 +188,21 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
 <div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA</span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
 <div class="toast" id="ts"></div>
 <script>
-let P=[];
+const DEMO_PRODUCTS=[
+{id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"Gold-tone necklace",t:"M",s:1,b:1,stock:10},
+{id:2,n:"Cartouche Pendant",c:"Necklaces",p:3200,m:"Elegant pendant necklace",t:"R",b:1,f:1,stock:10},
+{id:3,n:"Lotus Statement Collar",c:"Necklaces",p:5900,m:"Statement necklace",t:"I",f:1,stock:10},
+{id:4,n:"Scarab Studs",c:"Earrings",p:1350,m:"Classic stud earrings",t:"E",s:1,b:1,stock:10},
+{id:5,n:"Hoop Reverie",c:"Earrings",p:1850,m:"Everyday gold-tone hoops",t:"M",b:1,l:1,stock:10},
+{id:6,n:"Ankh Drop Earrings",c:"Earrings",p:2750,m:"Drop earrings",t:"R",f:1,l:1,stock:10},
+{id:7,n:"Sphinx Signet Ring",c:"Rings",p:2900,m:"Statement signet ring",t:"I",l:1,b:1,stock:10},
+{id:8,n:"Thin Band Trio",c:"Rings",p:1650,m:"Set of three bands",t:"E",s:1,f:1,stock:10},
+{id:9,n:"Heartline Ring",c:"Rings",p:1950,m:"Minimal heartline ring",t:"R",stock:10},
+{id:10,n:"Papyrus Cuff",c:"Bracelets",p:3400,m:"Adjustable cuff bracelet",t:"I",s:1,l:1,stock:10},
+{id:11,n:"Sunline Chain Bracelet",c:"Bracelets",p:1550,m:"Delicate chain bracelet",t:"M",s:1,stock:10},
+{id:12,n:"Eye of Horus Set",c:"Sets",p:4800,m:"Matching necklace and earrings",t:"E",b:1,s:1,stock:10}
+];
+let P=DEMO_PRODUCTS.map(p=>({...p}));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>P.find(x=>x.id==i);
 let storeDb=null,storeReady=false;try{const c=window.JUWAIRIA_SUPABASE;if(c&&window.supabase)storeDb=window.supabase.createClient(c.url,c.anonKey)}catch(e){console.error(e)}
 const fmt=v=>"EGP "+v.toLocaleString("en-US");
@@ -278,5 +292,21 @@ $("#cl").onclick=()=>{$("#cp").classList.add("o");$("#cl").style.display="none";
 $("#cx").onclick=()=>{$("#cp").classList.remove("o");$("#cl").style.display=""};
 $("#cf").onsubmit=e=>{e.preventDefault();const v=$("#ci").value.trim();if(v){$("#ci").value="";ask(v)}};
 renderAll();qStart();connectStorefront();
-async function connectStorefront(){if(!storeDb){toast("Store connection unavailable");return}try{const {data,error}=await storeDb.from("products").select("id,name,category,price,description,image_url,stock,active,featured,personality,is_new,best_seller,lookbook").eq("active",true).order("created_at",{ascending:false});if(error)throw error;if(data){P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));save()}storeReady=true;renderAll();if(dMode==="co")showCo()}catch(e){console.error("Catalog load failed",e);P=[];bag={};wl=[];save();toast("Store connection failed — catalog hidden") }}
+async function connectStorefront(){
+ if(!storeDb){P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;renderAll();toast("Preview catalog loaded");return}
+ try{
+  const {data,error}=await storeDb.from("products").select("id,name,category,price,description,image_url,stock,active,featured,personality,is_new,best_seller,lookbook").eq("active",true).order("created_at",{ascending:false});
+  if(error)throw error;
+  if(data&&data.length){
+   P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
+   const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));
+   storeReady=true;
+  }else{
+   P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;toast("Preview catalog loaded — add products to Supabase to enable checkout");
+  }
+  save();renderAll();if(dMode==="co")showCo();
+ }catch(e){
+  console.error("Catalog load failed",e);P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;renderAll();if(dMode==="co")showCo();toast("Preview catalog loaded — store connection needs attention");
+ }
+}
 </script></body></html>
