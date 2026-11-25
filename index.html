@@ -215,7 +215,7 @@ $("#fc").innerHTML=["all","Necklaces","Earrings","Rings","Bracelets","Sets"].map
 $("#wc").textContent=wl.length;$("#wc").hidden=!wl.length;$("#wb").classList.toggle("has",wl.length>0);const bn=Object.values(bag).reduce((a,b)=>a+b,0);$("#bc").textContent=bn;$("#bc").hidden=!bn;if(quizRes)renderRes()}
 $("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>`<button class="cat" data-f="${c}" data-go><div class="ph"><span></span></div><b>${c}</b></button>`).join("");
 const save=()=>{ls.set("jb",bag);ls.set("jw",wl);renderAll();if(dMode=="bag")showBag();if(dMode=="wl")showWl()};
-const add=(id,n=1)=>{bag[id]=(bag[id]||0)+n;save();toast(byId(id).n+" added to bag")};
+const add=(id,n=1)=>{const p=byId(id);if(!p)return;if(p.stock!=null&&(bag[id]||0)+n>p.stock){toast("Not enough stock");return}bag[id]=(bag[id]||0)+n;save();toast(p.n+" added to bag")};
 /* drawer */
 let dMode="";const openD=m=>{dMode=m;$("#dr").classList.add("o");$("#dim").classList.add("o")};
 const closeAll=()=>{dMode="";["#dr","#dim","#qv"].forEach(s=>$(s).classList.remove("o"))};
@@ -234,7 +234,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-add],[data
 if(e.target.id=="co")return showCo();
 if(!t)return;const d=t.dataset;
 if(d.add)add(+d.add);else if(d.qv)qv(+d.qv);else if(d.w){const i=+d.w;wl=wl.includes(i)?wl.filter(x=>x!=i):[...wl,i];save()}
-else if(d.q){const i=d.q;bag[i]=Math.max(0,bag[i]+ +d.d);if(!bag[i])delete bag[i];save()}
+else if(d.q){const i=d.q,p=byId(i),next=Math.max(0,bag[i]+ +d.d);if(p&&p.stock!=null&&next>p.stock){toast("Not enough stock");return}bag[i]=next;if(!bag[i])delete bag[i];save()}
 else if(d.f){filter=d.f;q="";renderAll();if(d.go!==undefined||t.closest(".links"))$("#shop").scrollIntoView();$("#lk").classList.remove("o")}
 else if(d.close)closeAll()});
 $("#bb").onclick=showBag;$("#wb").onclick=showWl;$("#dx").onclick=$("#dim").onclick=closeAll;
