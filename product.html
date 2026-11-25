@@ -42,11 +42,34 @@ h1{font:500 clamp(25px,2.2vw,32px)/1.12 var(--serif);letter-spacing:0;margin:13p
  .info{position:static;padding:0 16px;width:100%;max-width:none}h1{font-size:16px;margin-top:8px}.description{max-width:100%}
  .lightbox{padding:15px}.lightbox img{max-width:96vw;max-height:82vh}.lightbox-prev{left:0}.lightbox-next{right:0}
 }
+
+/* Shared storefront header — same visual system as the homepage */
+.bar{background:#171717;color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
+header#hd{height:auto;position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--line);box-shadow:none;padding:0;display:block}
+header#hd .nav{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,4vw,56px);max-width:1400px;margin:auto;gap:0}
+header#hd .logo{grid-column:2;grid-row:1;justify-self:center;text-align:center;line-height:1;margin:0 -.22em 0 0;font-family:var(--serif);font-size:60px;letter-spacing:.22em;font-weight:500}
+header#hd .links{grid-column:1;grid-row:1;justify-self:start;display:flex;gap:22px;font-size:13px;color:#4a4643}
+header#hd .links a{position:relative}
+header#hd .links a:after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:0;background:var(--brown);transition:width .3s}
+header#hd .links a:hover:after{width:100%}
+header#hd .tl{grid-column:1;grid-row:1;justify-self:end;margin-right:0}
+header#hd .tools{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:18px;align-items:center;font-size:13px;color:#4a4643}
+header#hd .ic{border:0;background:none;padding:0;font-size:23px;line-height:1;cursor:pointer;color:inherit}
+header#hd .burger{display:none}
+@media(max-width:1180px){
+ header#hd .links{position:fixed;inset:0 0 0 auto;width:78%;height:100dvh;background:#fff;flex-direction:column;align-items:flex-start;padding:90px 28px;transform:translateX(100%);transition:transform .4s;font:400 28px var(--serif);z-index:110}
+ header#hd .links.o{transform:translateX(0)}
+ header#hd .burger{display:block;z-index:120;position:relative;font-size:12px;letter-spacing:.08em}
+ header#hd .logo{font-size:48px}
+ header#hd .tl{justify-self:start}
+}
+@media(max-width:600px){header#hd .nav{padding:14px 18px}header#hd .logo{font-size:22px;letter-spacing:.16em}header#hd .tools{gap:14px}}
+
 </style>
 </head>
 <body>
 <div class="top">Complimentary gift packaging on every JUWAIRIA order</div>
-<header><a class="logo" href="index.html">JUWAIRIA</a><nav class="nav"><a href="index.html">New In</a><a href="category.html?category=Necklaces">Necklaces</a><a href="category.html?category=Earrings">Earrings</a><a href="category.html?category=Rings">Rings</a><a href="category.html?category=Bracelets">Bracelets</a></nav><div class="head-actions"><a href="index.html">⌕</a><a href="javascript:history.back()">♡</a><a href="index.html">Bag</a></div></header>
+<div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div><header id="hd"><div class="nav"><a class="logo" href="index.html">JUWAIRIA</a><nav class="links" id="lk"><a href="index.html#shop">Shop</a><a href="index.html#cats">Collections</a><a href="index.html#new">New Arrivals</a><a href="index.html#summer">Summer</a><a href="index.html#story">Our Story</a></nav><div class="tl"><a class="ic" href="index.html#shop" aria-label="Search" title="Search">⌕</a></div><div class="tools"><a class="ic" href="index.html" aria-label="Wishlist" title="Wishlist">♡</a><a class="ic" href="index.html" aria-label="Bag" title="Bag">▢</a><button class="burger" id="bg" aria-label="Menu">Menu</button></div></div></header>
 <main>
  <div class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span id="category">Collection</span></div>
  <section class="product" id="product"><div class="gallery"><div class="gallery-shot"><div class="placeholder">JUWAIRIA</div></div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
@@ -103,5 +126,9 @@ document.getElementById("lightboxNext").onclick=()=>moveLightbox(1);
 document.getElementById("lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox()});
 document.addEventListener("keydown",e=>{if(!document.getElementById("lightbox").classList.contains("open"))return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1)});
 load();
+
+const menuButton=document.getElementById("bg"),menuLinks=document.getElementById("lk");
+if(menuButton&&menuLinks){menuButton.addEventListener("click",()=>menuLinks.classList.toggle("o"));menuLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>menuLinks.classList.remove("o")));}
+
 </script>
 </body></html>
