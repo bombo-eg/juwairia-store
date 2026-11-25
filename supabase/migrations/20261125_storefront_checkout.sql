@@ -39,7 +39,12 @@ begin
     raise exception 'Your bag is empty or contains too many items.';
   end if;
 
-  for v_item in select value from jsonb_array_elements(p_items)
+  if (select count(*) from jsonb_array_elements(p_items)) <>
+     (select count(distinct value->>'id') from jsonb_array_elements(p_items)) then
+    raise exception 'Duplicate products in checkout payload.';
+  end if;
+
+  for v_item in select value from jsonb_array_elements(p_items) order by (value->>'id')::bigint
   loop
     if coalesce(v_item->>'id','') !~ '^[0-9]+$' or coalesce(v_item->>'quantity','') !~ '^[0-9]+$' then
       raise exception 'Invalid item in your bag.';
@@ -56,7 +61,7 @@ begin
   values(v_name,v_phone,v_address,p_payment_method,'new',v_subtotal,v_subtotal,left(coalesce(p_notes,''),1000))
   returning id, order_number into v_order_id,v_order_number;
 
-  for v_item in select value from jsonb_array_elements(p_items)
+  for v_item in select value from jsonb_array_elements(p_items) order by (value->>'id')::bigint
   loop
     v_qty := (v_item->>'quantity')::integer;
     select * into v_product from public.products where id=(v_item->>'id')::bigint and active=true for update;
