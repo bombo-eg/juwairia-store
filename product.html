@@ -9,33 +9,52 @@
 <script src="js/supabase-config.js"></script>
 <style>
 :root{--ink:#211915;--brown:#38251f;--gold:#ad8b5b;--muted:#827a74;--line:#e7e0d9;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",Arial,sans-serif}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:300 15px/1.65 var(--sans);background:#fff}a{color:inherit;text-decoration:none}
-.top{background:var(--brown);color:#fff;text-align:center;padding:10px 14px;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
-header{height:86px;padding:0 clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.logo{font:500 38px/1 var(--serif);letter-spacing:.2em}.back{font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid;padding-bottom:4px}
-main{max-width:1240px;margin:auto;padding:clamp(36px,7vw,82px) clamp(20px,5vw,72px)}
-.crumb{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
-.product{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:clamp(34px,7vw,100px);align-items:start}
-.visual{background:#f3f0ed;aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden}.visual img{width:100%;height:100%;object-fit:cover}.placeholder{font:400 42px var(--serif);color:#a69b91;text-align:center;padding:20px}
-.info{padding-top:clamp(4px,4vw,48px)}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-h1{font:400 clamp(42px,5.5vw,68px)/.98 var(--serif);margin:16px 0}.price{font-size:15px;letter-spacing:.08em;margin:20px 0 26px}
-.description{color:#6f6761;max-width:440px;white-space:pre-line}.rule{height:1px;background:var(--line);margin:30px 0}
-.stock{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
-.add{width:100%;height:54px;border:0;background:var(--brown);color:#fff;font:400 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s}.add:hover{background:#63483a}.add:disabled{opacity:.45;cursor:not-allowed}
-.note{font-size:12px;color:var(--muted);margin-top:14px}.message{font-size:12px;color:#58704d;min-height:22px;margin-top:12px}
-@media(max-width:760px){header{height:70px}.logo{font-size:29px}.product{grid-template-columns:1fr;gap:28px}.info{padding-top:0}main{padding-top:28px}.visual{aspect-ratio:4/4.6}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font:300 14px/1.7 var(--sans);background:#fff}a{color:inherit;text-decoration:none}button{font:inherit}
+.top{background:var(--brown);color:#fff;text-align:center;padding:9px 14px;font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+header{height:82px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff}
+.logo{font:500 37px/1 var(--serif);letter-spacing:.2em}.head-link{font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+main{max-width:1500px;margin:auto;padding:28px clamp(18px,4.2vw,64px) 100px}
+.crumb{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);margin:0 0 24px}.crumb a:hover{color:var(--gold)}
+.product{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,.72fr);gap:clamp(38px,6vw,94px);align-items:start}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
+.gallery-shot{position:relative;display:block;width:100%;padding:0;border:0;background:#f4f1ee;overflow:hidden;cursor:zoom-in;aspect-ratio:4/5}
+.gallery-shot:first-child{grid-column:span 2;aspect-ratio:1.32/1}
+.gallery-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.gallery-shot:hover img{transform:scale(1.025)}
+.gallery-shot .placeholder{height:100%;display:grid;place-items:center;color:#a69b91;font:42px var(--serif);letter-spacing:.12em}
+.gallery-count{position:absolute;right:13px;bottom:12px;background:#fffdf9dc;padding:5px 9px;font-size:9px;letter-spacing:.12em}
+.info{position:sticky;top:28px;padding:clamp(8px,2vw,25px) 0 30px;max-width:470px}
+.eyebrow{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(42px,4.5vw,64px)/.98 var(--serif);letter-spacing:-.015em;margin:13px 0 12px}
+.price{font-size:13px;letter-spacing:.08em;margin:0 0 22px}.description{color:#716963;max-width:390px;white-space:pre-line;font-size:13px;line-height:1.9}
+.rule{height:1px;background:var(--line);margin:25px 0}
+.stock{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 13px}
+.add{width:100%;height:56px;border:1px solid var(--brown);background:var(--brown);color:#fff;font:400 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:all .25s}
+.add:hover{background:#fff;color:var(--brown)}.add:disabled{opacity:.4;cursor:not-allowed}
+.message{font-size:11px;color:#58704d;min-height:20px;margin-top:10px}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px;color:#746b64;font-size:10px;letter-spacing:.04em}.perk{display:flex;align-items:center;gap:8px}.perk:before{content:"";width:5px;height:5px;border:1px solid var(--gold);border-radius:50%;flex:none}
+.details{margin-top:27px;border-top:1px solid var(--line)}.details summary{list-style:none;cursor:pointer;padding:17px 0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;display:flex;justify-content:space-between}.details summary::-webkit-details-marker{display:none}.details summary:after{content:"+";font-size:16px;color:var(--gold)}.details[open] summary:after{content:"−"}.details-body{padding:0 0 18px;color:#716963;font-size:12px;line-height:1.9}
+.lightbox{position:fixed;inset:0;z-index:20;background:#17120ff2;display:none;align-items:center;justify-content:center;padding:30px}.lightbox.open{display:flex}.lightbox img{max-width:min(88vw,1050px);max-height:86vh;object-fit:contain}.lightbox button{position:absolute;border:0;background:transparent;color:white;cursor:pointer}.lightbox-close{top:20px;right:25px;font-size:30px}.lightbox-prev,.lightbox-next{top:50%;font-size:30px;padding:20px}.lightbox-prev{left:15px}.lightbox-next{right:15px}.lightbox-index{position:absolute;bottom:18px;color:white;font-size:10px;letter-spacing:.16em}
+@media(min-width:761px){.gallery-shot:nth-child(2),.gallery-shot:nth-child(3){aspect-ratio:4/5}.gallery-shot:nth-child(n+4){aspect-ratio:4/5}}
+@media(max-width:760px){
+ .top{font-size:8px;padding:8px}.logo{font-size:29px}header{height:68px;padding:0 18px}main{padding:18px 0 70px}.crumb{padding:0 18px;margin-bottom:16px}
+ .product{display:flex;flex-direction:column;gap:26px}.gallery{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%;padding:0}.gallery::-webkit-scrollbar{display:none}
+ .gallery-shot,.gallery-shot:first-child{flex:0 0 88vw;aspect-ratio:4/4.8;scroll-snap-align:center;margin-right:7px}.gallery-shot:first-child{margin-left:0}
+ .info{position:static;padding:0 21px;width:100%;max-width:none}h1{font-size:48px;margin-top:10px}.description{max-width:100%}
+ .lightbox{padding:15px}.lightbox img{max-width:96vw;max-height:82vh}.lightbox-prev{left:0}.lightbox-next{right:0}
+}
 </style>
 </head>
 <body>
 <div class="top">A little something, made to stay with you</div>
-<header><a class="logo" href="index.html">JUWAIRIA</a><a class="back" href="javascript:history.back()">← Back</a></header>
+<header><a class="logo" href="index.html">JUWAIRIA</a><a class="head-link" href="javascript:history.back()">← &nbsp; Back to collection</a></header>
 <main>
- <div class="crumb"><a href="index.html">Home</a> / <span id="category">Collection</span></div>
- <section class="product" id="product"><div class="visual"><div class="placeholder">JUWAIRIA</div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
+ <div class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span id="category">Collection</span></div>
+ <section class="product" id="product"><div class="gallery"><div class="gallery-shot"><div class="placeholder">JUWAIRIA</div></div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
 </main>
+<div class="lightbox" id="lightbox" aria-modal="true" role="dialog"><button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button><button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">‹</button><img id="lightboxImage" alt=""><button class="lightbox-next" id="lightboxNext" aria-label="Next image">›</button><div class="lightbox-index" id="lightboxIndex"></div></div>
 <script>
-const id=new URLSearchParams(location.search).get("id");
-const root=document.getElementById("product");
+const id=new URLSearchParams(location.search).get("id"),root=document.getElementById("product");
 const demos=[
 {id:1,name:"Nile Drop Necklace",category:"Necklaces",price:2450,description:"Gold-tone necklace",stock:10},
 {id:2,name:"Cartouche Pendant",category:"Necklaces",price:3200,description:"Elegant pendant necklace",stock:10},
@@ -50,24 +69,40 @@ const demos=[
 {id:11,name:"Sunline Chain Bracelet",category:"Bracelets",price:1550,description:"Delicate chain bracelet",stock:10},
 {id:12,name:"Eye of Horus Set",category:"Sets",price:4800,description:"Matching necklace and earrings",stock:10}
 ];
-const money=n=>"EGP "+Number(n).toLocaleString("en-US");
+const money=n=>"EGP "+Number(n||0).toLocaleString("en-US");
 function esc(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+let galleryImages=[],activeImage=0;
+function imageList(p){
+ const raw=Array.isArray(p.images)?p.images:Array.isArray(p.image_urls)?p.image_urls:Array.isArray(p.gallery)?p.gallery:[];
+ const urls=raw.map(x=>typeof x==="string"?x:(x?.url||x?.image_url||"")).filter(Boolean);
+ if(p.image_url&&!urls.includes(p.image_url))urls.unshift(p.image_url);
+ return [...new Set(urls)];
+}
+function openLightbox(index){if(!galleryImages.length)return;activeImage=index;paintLightbox();document.getElementById("lightbox").classList.add("open");document.body.style.overflow="hidden"}
+function paintLightbox(){const img=document.getElementById("lightboxImage");img.src=galleryImages[activeImage];img.alt=document.title;document.getElementById("lightboxIndex").textContent=String(activeImage+1).padStart(2,"0")+" / "+String(galleryImages.length).padStart(2,"0")}
+function moveLightbox(step){activeImage=(activeImage+step+galleryImages.length)%galleryImages.length;paintLightbox()}
+function closeLightbox(){document.getElementById("lightbox").classList.remove("open");document.body.style.overflow=""}
 function show(p){
- if(!p){root.innerHTML='<div class="info"><h1>Piece not found</h1><a class="back" href="index.html">Return to JUWAIRIA</a></div>';return}
- const name=p.name??p.n,cat=p.category??p.c??"Collection",price=p.price??p.p,desc=p.description??p.m??"",img=p.image_url??p.img??"",stock=Number(p.stock??10);
+ if(!p){root.innerHTML='<div class="info"><h1>Piece not found</h1><a class="head-link" href="index.html">Return to JUWAIRIA</a></div>';return}
+ const name=p.name??p.n,cat=p.category??p.c??"Collection",price=p.price??p.p,desc=p.description??p.m??"",stock=Number(p.stock??10);
+ galleryImages=imageList(p);activeImage=0;
+ const shots=galleryImages.length?galleryImages.map((url,i)=>'<button class="gallery-shot" type="button" data-image="'+i+'" aria-label="View product image '+(i+1)+'"><img src="'+esc(url)+'" alt="'+esc(name)+' — view '+(i+1)+'" loading="'+(i===0?"eager":"lazy")+'">'+(i===0&&galleryImages.length>1?'<span class="gallery-count">01 / '+String(galleryImages.length).padStart(2,"0")+'</span>':'')+'</button>').join(''):'<div class="gallery-shot"><div class="placeholder">JUWAIRIA</div></div>';
  document.title="JUWAIRIA — "+name;document.getElementById("category").textContent=cat;
- root.innerHTML='<div class="visual">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'">':'<div class="placeholder">JUWAIRIA</div>')+'</div><div class="info"><div class="eyebrow">'+esc(cat)+'</div><h1>'+esc(name)+'</h1><div class="price">'+money(price)+'</div><p class="description">'+esc(desc||"A considered JUWAIRIA piece, chosen to become part of your everyday story.")+'</p><div class="rule"></div><div class="stock">'+(stock>0?"Available":"Currently sold out")+'</div><button class="add" id="add" '+(stock<=0?"disabled":"")+'>Add to bag</button><div class="message" id="message"></div><p class="note">A timeless addition to your collection.</p></div>';
+ root.innerHTML='<div class="gallery" id="gallery">'+shots+'</div><div class="info"><div class="eyebrow">'+esc(cat)+'</div><h1>'+esc(name)+'</h1><div class="price">'+money(price)+'</div><p class="description">'+esc(desc||"A considered JUWAIRIA piece, chosen to become part of your everyday story.")+'</p><div class="rule"></div><div class="stock">'+(stock>0?"In stock — ready to be yours":"Currently sold out")+'</div><button class="add" id="add" '+(stock<=0?"disabled":"")+'>Add to bag</button><div class="message" id="message"></div><div class="perks"><div class="perk">Thoughtfully selected</div><div class="perk">Made to be treasured</div></div><details class="details" open><summary>Product details</summary><div class="details-body">'+esc(desc||"A timeless JUWAIRIA design, made to bring a subtle statement to your everyday look.")+'</div></details><details class="details"><summary>Care & delivery</summary><div class="details-body">Keep your piece away from water, perfume and harsh chemicals. Store it in its pouch or box when not being worn. Delivery details are confirmed at checkout.</div></details></div>';
+ document.querySelectorAll(".gallery-shot[data-image]").forEach(btn=>btn.addEventListener("click",()=>openLightbox(Number(btn.dataset.image))));
  const btn=document.getElementById("add");
  if(btn)btn.onclick=()=>{let bag={};try{bag=JSON.parse(localStorage.getItem("jb")||"{}")||{}}catch(e){}const key=String(p.id??id);if((Number(bag[key])||0)+1>stock){document.getElementById("message").textContent="Not enough stock available.";return}bag[key]=(Number(bag[key])||0)+1;localStorage.setItem("jb",JSON.stringify(bag));document.getElementById("message").textContent="Added to your bag.";btn.textContent="Added to bag";};
 }
 async function load(){
  const demo=demos.find(p=>String(p.id)===String(id));
- try{
-  const cfg=window.JUWAIRIA_SUPABASE;
-  if(cfg&&window.supabase&&id){const db=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await db.from("products").select("id,name,category,price,description,image_url,stock,active").eq("id",id).eq("active",true).maybeSingle();if(error)throw error;if(data){show(data);return}}
- }catch(e){console.error("Product detail load:",e)}
+ try{const cfg=window.JUWAIRIA_SUPABASE;if(cfg&&window.supabase&&id){const db=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await db.from("products").select("*").eq("id",id).eq("active",true).maybeSingle();if(error)throw error;if(data){show(data);return}}}catch(e){console.error("Product detail load:",e)}
  show(demo);
 }
+document.getElementById("lightboxClose").onclick=closeLightbox;
+document.getElementById("lightboxPrev").onclick=()=>moveLightbox(-1);
+document.getElementById("lightboxNext").onclick=()=>moveLightbox(1);
+document.getElementById("lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox()});
+document.addEventListener("keydown",e=>{if(!document.getElementById("lightbox").classList.contains("open"))return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1)});
 load();
 </script>
 </body></html>
