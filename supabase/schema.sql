@@ -119,8 +119,8 @@ begin
   if length(v_name) not between 2 and 120 then raise exception 'Please enter a valid full name.'; end if;
   if v_phone !~ '^01[0-9]{9}$' then raise exception 'Please enter a valid Egyptian mobile number.'; end if;
   if length(v_address) not between 8 and 500 then raise exception 'Please enter a complete delivery address.'; end if;
-  if p_payment_method not in ('cod','instapay') then raise exception 'Invalid payment method.'; end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
+  if p_payment_method is null or p_payment_method not in ('cod','instapay') then raise exception 'Invalid payment method.'; end if;
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
     raise exception 'Your bag is empty or contains too many items.';
   end if;
 
