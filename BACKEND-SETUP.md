@@ -1,22 +1,39 @@
-# JUWAIRIA backend activation
+# JUWAIRIA — Storefront backend setup
 
-The admin dashboard and database schema are prepared on the backend-admin-foundation branch.
+The storefront and admin dashboard use Supabase directly from the static HTML site. No Next.js middleware or server-side npm setup is required.
 
-1. Create a Supabase project at https://supabase.com/dashboard.
-2. In Project Settings → API, copy the Project URL and anon/publishable key into js/supabase-config.js.
-3. Open Supabase SQL Editor and run supabase/schema.sql.
-4. Create your admin account in Authentication → Users. Copy its User UID, then run:
+## One-time database migration
 
-    insert into public.profiles(id, role)
-    values ('YOUR_AUTH_USER_UUID', 'admin')
-    on conflict(id) do update set role = 'admin';
+The base schema was created earlier. Run the **new migration** once in Supabase SQL Editor:
 
-5. Open /admin.html and sign in.
+`supabase/migrations/20261125_storefront_checkout.sql`
 
-Security notes:
-- Only the Project URL and anon/publishable key belong in js/supabase-config.js.
-- Never expose the service_role key or a secret key in browser code or GitHub.
-- RLS protects products, orders, profiles, and product image storage.
-- Product image storage bucket: product-images.
+This adds catalog merchandising fields and the secure `place_order` RPC. It also removes public direct order inserts so checkout can only create an order through the trusted transaction. The RPC recalculates prices from the database, validates stock, decrements inventory, and writes the order plus items atomically.
 
-Important: the existing storefront checkout is still demo-only. Do not treat customer orders as live until the storefront integration and an end-to-end test are completed. Payments remain manual COD / InstaPay; no card details are collected.
+SQL Editor:
+https://supabase.com/dashboard/project/lweinvdolksphcftotkk/sql/new
+
+## Storefront
+
+- `index.html` loads active products and inventory from `public.products`.
+- Checkout supports Cash on Delivery and manual InstaPay instructions; it does not process card payments.
+- Order totals are calculated server-side. Stock is reserved/decremented in the same database transaction.
+- Product cards and Quick View use the uploaded product image when available.
+
+## Admin
+
+Open `admin.html` and sign in with the Supabase Auth account whose `profiles.role` is `admin`.
+- Add/edit/hide/delete products.
+- Set actual stock, price, categories, featured/new/best-seller/lookbook flags.
+- Upload product images to the `product-images` Storage bucket.
+- Review customer/address/order items and update order status.
+
+## Before launch
+
+1. Run the migration above.
+2. Sign in to Admin and add the real catalog, prices, and actual stock. Do not use placeholder stock.
+3. Upload real product images.
+4. Place a test order with a test product, verify the order appears in Admin and stock decreases.
+5. Confirm RLS and Storage policies in Supabase before publishing the branch to production.
+
+Never put a Supabase service-role key in browser code. The browser config must contain only the public publishable/anon key.
