@@ -16,8 +16,8 @@ h2{font-size:clamp(32px,5vw,56px);letter-spacing:-.01em}
 .btn{display:inline-block;padding:14px 30px;border:1px solid var(--k);transition:background .3s,color .3s,border-color .3s;letter-spacing:.04em}
 .btn:hover,.btn.dk{background:var(--c);border-color:var(--c);color:#fff}.btn.dk:hover{background:var(--k);border-color:var(--k)}
 .bar{background:var(--k);color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0);border-bottom:1px solid transparent;transition:background-color .5s ease,border-color .5s ease,transform .35s}
-header.s{background:rgba(255,255,255,.96);border-color:var(--l)}header.h{transform:translateY(-100%)}
+header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--l);transition:transform .35s}
+header.s{background:#fff;border-color:var(--l)}header.h{transform:translateY(-100%)}
 .nav{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,4vw,56px);max-width:1400px;margin:auto}.nav .links{grid-column:1;grid-row:1;justify-self:start}.nav .tools{grid-column:3;grid-row:1;justify-self:end}
 .logo{grid-column:2;grid-row:1;justify-self:center;text-align:center;line-height:1;margin-right:-.22em;font-family:var(--serif);font-size:60px;letter-spacing:.22em;font-weight:500}footer .logo{margin-right:0}
 .links{display:flex;gap:22px;font-size:13px;color:#4a4643}.links a{position:relative}.links a:after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:0;background:var(--c);transition:width .3s}.links a:hover:after{width:100%}
