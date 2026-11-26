@@ -124,6 +124,44 @@ header .ic .cnt{position:absolute;top:2px;right:0;margin:0;padding:0 5px;min-wid
 .related-name{font:500 19px/1.2 var(--serif);margin:13px 0 5px}
 .related-price{font:400 12px var(--sans);letter-spacing:.04em;color:#5b514c}
 @media(max-width:760px){.related{margin:52px auto 65px;padding:0 14px}.related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}.related-name{font-size:17px}}
+
+/* JUWAIRIA brand palette — product page */
+:root{
+ --ink:#241612;
+ --brown:#38251f;
+ --gold:#9a7955;
+ --muted:#76665b;
+ --line:#e8ded5;
+}
+body{background:#fff;color:var(--ink)}
+.top,.bar{background:#241612;color:#f7f0e8}
+.crumb{color:#806f63}
+.crumb a:hover,.nav a:hover,.links a:hover{color:var(--gold)}
+.gallery-shot,.related-media{background:#f4eee8}
+.gallery-shot .placeholder,.related-placeholder{color:#a18c79;background:#f4eee8}
+.eyebrow,.related-kicker{color:var(--gold)}
+h1,.related-title,.related-name{color:#241612}
+.price{color:#8b6845}
+.description,.details-body{color:#66564c}
+.rule,.details,.details:last-of-type{border-color:var(--line)}
+.stock{color:#38251f}
+.stock:before{background:#a9875b}
+.add{background:#38251f;border-color:#38251f;color:#fff}
+.add:hover{background:#241612;border-color:#241612;color:#fff}
+.add:disabled{background:#b8aaa0;border-color:#b8aaa0}
+.perks{background:#f5efe9;color:#49372e}
+.perk:before{border-color:#a9875b}
+.details summary:after{color:#9a7955}
+.related{color:#241612}
+.related-price{color:#806f63}
+.lightbox{background:rgba(36,22,18,.96)}
+#hd .nav .links a:after{background:#9a7955!important}
+#hd .nav .ic:hover{color:#9a7955!important}
+#hd .cnt{background:#9a7955!important}
+@media(prefers-reduced-motion:reduce){
+ .gallery-shot img,.related-media img,.add{transition:none}
+}
+
 </style>
 </head>
 <body>
