@@ -235,24 +235,23 @@ function renderRecentlyViewed(current){
  const grid=document.getElementById("recentlyViewedGrid");
  if(!section||!grid)return;
  const key="juwairia_recently_viewed";
- let history=[];
- try{const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))history=saved}catch(e){}
  const currentId=String(current.id??id??"");
- const previous=history.filter(item=>item&&String(item.id)!==currentId).slice(0,4);
- if(previous.length){
-  grid.innerHTML=previous.map(item=>{
-   const image=item.image_url||"";
-   return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name||"JUWAIRIA piece")+'" loading="lazy">':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name||"JUWAIRIA Piece")+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
-  }).join("");
-  section.hidden=false;
- }else{
-  section.hidden=true;
- }
+ let history=[];
+ try{
+  const saved=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(saved))history=saved;
+ }catch(e){}
  if(currentId){
   const record={id:currentId,name:current.name??current.n??"JUWAIRIA Piece",price:current.price??current.p??0,image_url:current.image_url||imageList(current)[0]||""};
   history=[record,...history.filter(item=>item&&String(item.id)!==currentId)].slice(0,8);
   try{localStorage.setItem(key,JSON.stringify(history))}catch(e){}
  }
+ const visible=history.filter(item=>item&&item.id!=null).slice(0,4);
+ grid.innerHTML=visible.map(item=>{
+  const image=item.image_url||"";
+  return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name||"JUWAIRIA piece")+'" loading="lazy"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name||"JUWAIRIA Piece")+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
+ }).join("");
+ section.hidden=false;
 }
 
 async function renderYouMayAlsoLike(current){
