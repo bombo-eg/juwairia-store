@@ -182,34 +182,33 @@ function show(p){
 async function renderYouMayAlsoLike(current){
  const section=document.getElementById("related"),grid=document.getElementById("relatedGrid");
  if(!section||!grid)return;
- try{
-  let items=[];
-  const cfg=window.JUWAIRIA_SUPABASE;
-  if(cfg&&window.supabase){
+ let items=[];
+ const cfg=window.JUWAIRIA_SUPABASE;
+ if(cfg&&window.supabase){
+  try{
    const db=window.supabase.createClient(cfg.url,cfg.anonKey);
-   const {data,error}=await db.from("products").select("id,name,category,price,image_url,active,created_at").eq("active",true).order("created_at",{ascending:false});
+   const {data,error}=await db.from("products").select("id,name,category,price,image_url,active").eq("active",true);
    if(error)throw error;
    items=data||[];
-  }else{items=demos}
-  const currentId=String(current.id??id??"");
-  const category=String(current.category??current.c??"").trim().toLowerCase();
-  const available=items.filter(item=>String(item.id)!==currentId);
-  available.sort((a,b)=>{
-   const aSame=String(a.category||"").trim().toLowerCase()===category?1:0;
-   const bSame=String(b.category||"").trim().toLowerCase()===category?1:0;
-   return bSame-aSame;
-  });
-  const picks=available.slice(0,4);
-  if(!picks.length)return;
-  grid.innerHTML=picks.map(item=>{
-   const href="product.html?id="+encodeURIComponent(item.id);
-   const image=item.image_url||"";
-   return '<a class="related-card" href="'+href+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy">':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
-  }).join("");
-  section.hidden=false;
- }catch(error){console.error("You may also like:",error);section.hidden=true}
+  }catch(error){console.warn("Related products database fallback:",error);items=demos}
+ }else{items=demos}
+ const currentId=String(current.id??id??"");
+ const category=String(current.category??current.c??"").trim().toLowerCase();
+ const available=items.filter(item=>String(item.id)!==currentId);
+ available.sort((a,b)=>{
+  const aSame=String(a.category||"").trim().toLowerCase()===category?1:0;
+  const bSame=String(b.category||"").trim().toLowerCase()===category?1:0;
+  return bSame-aSame;
+ });
+ const picks=available.slice(0,4);
+ if(!picks.length){section.hidden=true;return}
+ grid.innerHTML=picks.map(item=>{
+  const href="product.html?id="+encodeURIComponent(item.id);
+  const image=item.image_url||"";
+  return '<a class="related-card" href="'+href+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
+ }).join("");
+ section.hidden=false;
 }
-
 async function load(){
  const demo=demos.find(p=>String(p.id)===String(id));
  try{const cfg=window.JUWAIRIA_SUPABASE;if(cfg&&window.supabase&&id){const db=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await db.from("products").select("*").eq("id",id).eq("active",true).maybeSingle();if(error)throw error;if(data){show(data);return}}}catch(e){console.error("Product detail load:",e)}
