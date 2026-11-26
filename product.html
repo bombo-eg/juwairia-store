@@ -292,6 +292,33 @@ h1,.related-title,.related-name{color:#171717}
 .recently-viewed:before{background:#e4e4e4}
 .lightbox{background:rgba(23,23,23,.96)}
 
+
+/* Product recommendation cards — mirror the homepage product cards */
+.related-grid,.recently-viewed .related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 20px}
+.related .card,.recently-viewed .card{display:block;min-width:0;color:var(--k);text-align:left}
+.related .card .im,.recently-viewed .card .im{aspect-ratio:4/5;position:relative;overflow:hidden;background:#f3f3f3}
+.related .card .im img,.recently-viewed .card .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s cubic-bezier(.2,.6,.2,1)}
+.related .card:hover .im img,.recently-viewed .card:hover .im img{transform:scale(1.035)}
+.related .recommend-image-link,.recently-viewed .recommend-image-link{position:absolute;inset:0;z-index:1}
+.related .card .ph,.recently-viewed .card .ph{position:absolute;inset:0;display:grid;place-items:center;background:#f3f3f3;color:#6f6f6f;font:400 12px var(--sans);transition:background-color .5s}
+.related .card:hover .ph,.recently-viewed .card:hover .ph{background:#ebebeb}
+.related .card .wl,.recently-viewed .card .wl{position:absolute;z-index:2;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:0;background:#fff;color:#171717;font:400 15px/1 var(--sans);cursor:pointer;transition:background-color .3s,color .3s}
+.related .card .wl.on,.related .card .wl:hover,.recently-viewed .card .wl.on,.recently-viewed .card .wl:hover{background:#38251F;color:#fff}
+.related .card .act,.recently-viewed .card .act{position:relative;z-index:2;display:flex;margin-top:14px;border:1px solid #171717}
+.related .card .act button,.recently-viewed .card .act button{flex:1;height:42px;padding:0 6px;border:0;border-radius:0;background:#fff;color:#171717;font:400 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .3s,color .3s}
+.related .card .act button+button,.recently-viewed .card .act button+button{border-left:1px solid #171717}
+.related .card .act button:hover,.recently-viewed .card .act button:hover{background:#38251F;color:#fff}
+.related .card .act button:disabled,.recently-viewed .card .act button:disabled{opacity:.35;cursor:not-allowed}
+.related .card h3,.recently-viewed .card h3{font:400 21px/1.2 var(--serif);margin:16px 0 0;color:#171717;transition:color .3s}
+.related .card:hover h3,.recently-viewed .card:hover h3{color:#38251F}
+.related .card .pr,.recently-viewed .card .pr{font:400 13px/1 var(--sans);letter-spacing:.08em;color:#171717;margin-top:8px}
+@media(max-width:760px){
+ .related-grid,.recently-viewed .related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 14px}
+ .related .card .act button,.recently-viewed .card .act button{font-size:10px;letter-spacing:.06em;padding:0 2px}
+ .related .card h3,.recently-viewed .card h3{font-size:18px;margin-top:13px}
+ .related .card .wl,.recently-viewed .card .wl{width:34px;height:34px}
+}
+
 </style>
 </head>
 <body>
@@ -354,6 +381,18 @@ function show(p){
 }
 
 
+
+function storefrontCard(item){
+ const productId=String(item.id??"");
+ const name=item.name||"JUWAIRIA Piece";
+ const image=item.image_url||"";
+ const stock=Number(item.stock??10);
+ const media=image
+  ?'<img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="ph" hidden><span>JUWAIRIA</span></div>'
+  :'<div class="ph"><span>JUWAIRIA</span></div>';
+ return '<article class="card"><div class="im"><a href="product.html?id='+encodeURIComponent(productId)+'" aria-label="View '+esc(name)+'" class="recommend-image-link"></a>'+media+'<button class="wl" type="button" data-recommend-wish="'+esc(productId)+'" aria-label="Add '+esc(name)+' to wishlist">♥</button></div><div class="act"><button type="button" data-recommend-view="'+esc(productId)+'">Quick view</button><button type="button" data-recommend-add="'+esc(productId)+'" '+(stock<=0?'disabled':'')+'>'+(stock<=0?'Sold out':'Add to bag')+'</button></div><h3><a href="product.html?id='+encodeURIComponent(productId)+'">'+esc(name)+'</a></h3><div class="pr">'+money(item.price)+'</div></article>';
+}
+
 function renderRecentlyViewed(current){
  const section=document.getElementById("recentlyViewed");
  const grid=document.getElementById("recentlyViewedGrid");
@@ -366,14 +405,14 @@ function renderRecentlyViewed(current){
   if(Array.isArray(saved))history=saved;
  }catch(e){}
  if(currentId){
-  const record={id:currentId,name:current.name??current.n??"JUWAIRIA Piece",price:current.price??current.p??0,image_url:current.image_url||imageList(current)[0]||""};
+  const record={id:currentId,name:current.name??current.n??"JUWAIRIA Piece",price:current.price??current.p??0,image_url:current.image_url||imageList(current)[0]||"",stock:current.stock??10};
   history=[record,...history.filter(item=>item&&String(item.id)!==currentId)].slice(0,8);
   try{localStorage.setItem(key,JSON.stringify(history))}catch(e){}
  }
  const visible=history.filter(item=>item&&item.id!=null).slice(0,4);
  grid.innerHTML=visible.map(item=>{
   const image=item.image_url||"";
-  return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name||"JUWAIRIA piece")+'" loading="lazy"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name||"JUWAIRIA Piece")+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
+  return storefrontCard(item);
  }).join("");
  section.hidden=false;
 }
@@ -387,7 +426,7 @@ async function renderYouMayAlsoLike(current){
  if(cfg&&window.supabase){
   try{
    const db=window.supabase.createClient(cfg.url,cfg.anonKey);
-   const {data,error}=await db.from("products").select("id,name,category,price,image_url,active").eq("active",true);
+   const {data,error}=await db.from("products").select("id,name,category,price,image_url,stock,active").eq("active",true);
    if(!error&&Array.isArray(data)&&data.length)items=data;
   }catch(error){console.warn("Related products fallback:",error)}
  }
@@ -403,7 +442,7 @@ async function renderYouMayAlsoLike(current){
  if(!picks.length)return;
  grid.innerHTML=picks.map(item=>{
   const image=item.image_url||"";
-  return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
+  return storefrontCard(item);
  }).join("");
 }
 async function load(){
@@ -417,6 +456,36 @@ document.getElementById("lightboxNext").onclick=()=>moveLightbox(1);
 document.getElementById("lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox()});
 document.addEventListener("keydown",e=>{if(!document.getElementById("lightbox").classList.contains("open"))return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1)});
 load();
+
+document.addEventListener("click",e=>{
+ const view=e.target.closest("[data-recommend-view]");
+ const add=e.target.closest("[data-recommend-add]");
+ const wish=e.target.closest("[data-recommend-wish]");
+ if(view){location.href="product.html?id="+encodeURIComponent(view.dataset.recommendView);return}
+ if(add){
+  const key=String(add.dataset.recommendAdd),card=add.closest(".card");
+  let bag={};try{bag=JSON.parse(localStorage.getItem("jb")||"{}")||{}}catch(e){}
+  const qty=Number(bag[key])||0;
+  const stock=Number(add.dataset.stock||10);
+  if(qty+1>stock){add.textContent="Sold out";add.disabled=true;return}
+  bag[key]=qty+1;localStorage.setItem("jb",JSON.stringify(bag));
+  const count=Object.values(bag).reduce((sum,n)=>sum+(Number(n)||0),0);
+  const badge=document.getElementById("bc");if(badge){badge.textContent=count;badge.hidden=!count}
+  add.textContent="Added";setTimeout(()=>{if(add.isConnected){add.textContent="Add to bag"}},1300);
+  return;
+ }
+ if(wish){
+  const key=String(wish.dataset.recommendWish);
+  let list=[];try{list=JSON.parse(localStorage.getItem("jw")||"[]")||[]}catch(e){}
+  const exists=list.some(x=>String(x)===key);
+  list=exists?list.filter(x=>String(x)!==key):[...list,key];
+  localStorage.setItem("jw",JSON.stringify(list));
+  wish.classList.toggle("on",!exists);
+  wish.setAttribute("aria-label",(!exists?"Remove":"Add")+" item "+key+" "+(!exists?"from":"to")+" wishlist");
+  const badge=document.getElementById("wc");if(badge){badge.textContent=list.length;badge.hidden=!list.length}
+ }
+});
+
 
 const hd=document.getElementById("hd"),menuButton=document.getElementById("bg"),menuLinks=document.getElementById("lk");
 let lastY=scrollY,hovering=false;
