@@ -135,7 +135,7 @@ header .ic .cnt{position:absolute;top:2px;right:0;margin:0;padding:0 5px;min-wid
  <div class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span id="category">Collection</span></div>
  <section class="product" id="product"><div class="gallery"><div class="gallery-shot"><div class="placeholder">JUWAIRIA</div></div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
 </main>
-<section class="related" id="related" hidden><div class="related-head"><div class="related-kicker">CURATED FOR YOU</div><h2 class="related-title">You may also like</h2></div><div class="related-grid" id="relatedGrid"></div></section>
+<section class="related" id="related"><div class="related-head"><div class="related-kicker">CURATED FOR YOU</div><h2 class="related-title">You may also like</h2></div><div class="related-grid" id="relatedGrid"><a class="related-card" href="product.html?id=1"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Nile Drop Necklace</h3><div class="related-price">EGP 2,450</div></a><a class="related-card" href="product.html?id=4"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Scarab Studs</h3><div class="related-price">EGP 1,350</div></a><a class="related-card" href="product.html?id=7"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Sphinx Signet Ring</h3><div class="related-price">EGP 2,900</div></a><a class="related-card" href="product.html?id=10"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Papyrus Cuff</h3><div class="related-price">EGP 3,400</div></a></div></section>
 <div class="lightbox" id="lightbox" aria-modal="true" role="dialog"><button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button><button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">‹</button><img id="lightboxImage" alt=""><button class="lightbox-next" id="lightboxNext" aria-label="Next image">›</button><div class="lightbox-index" id="lightboxIndex"></div></div>
 <script>
 const id=new URLSearchParams(location.search).get("id"),root=document.getElementById("product");
@@ -182,16 +182,16 @@ function show(p){
 async function renderYouMayAlsoLike(current){
  const section=document.getElementById("related"),grid=document.getElementById("relatedGrid");
  if(!section||!grid)return;
- let items=[];
+ const fallback=demos.filter(item=>String(item.id)!==String(current.id??id??""));
+ let items=fallback;
  const cfg=window.JUWAIRIA_SUPABASE;
  if(cfg&&window.supabase){
   try{
    const db=window.supabase.createClient(cfg.url,cfg.anonKey);
    const {data,error}=await db.from("products").select("id,name,category,price,image_url,active").eq("active",true);
-   if(error)throw error;
-   items=data||[];
-  }catch(error){console.warn("Related products database fallback:",error);items=demos}
- }else{items=demos}
+   if(!error&&Array.isArray(data)&&data.length)items=data;
+  }catch(error){console.warn("Related products fallback:",error)}
+ }
  const currentId=String(current.id??id??"");
  const category=String(current.category??current.c??"").trim().toLowerCase();
  const available=items.filter(item=>String(item.id)!==currentId);
@@ -201,13 +201,11 @@ async function renderYouMayAlsoLike(current){
   return bSame-aSame;
  });
  const picks=available.slice(0,4);
- if(!picks.length){section.hidden=true;return}
+ if(!picks.length)return;
  grid.innerHTML=picks.map(item=>{
-  const href="product.html?id="+encodeURIComponent(item.id);
   const image=item.image_url||"";
-  return '<a class="related-card" href="'+href+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
+  return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="related-placeholder" hidden>JUWAIRIA</div>':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
  }).join("");
- section.hidden=false;
 }
 async function load(){
  const demo=demos.find(p=>String(p.id)===String(id));
