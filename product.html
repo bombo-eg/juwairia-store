@@ -45,7 +45,7 @@ h1{font:500 clamp(25px,2.2vw,32px)/1.12 var(--serif);letter-spacing:0;margin:13p
 
 /* Exact shared storefront header styles copied from index.html */
 :root{--k:#211915;--l:var(--line);--c:var(--gold)}
-.bar{background:var(--k);color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
+.bar{position:sticky;top:0;z-index:101;background:var(--k);color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
 header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--l);transition:transform .35s}
 header.s{background:#fff;border-color:var(--l)}header.h{transform:translateY(-100%)}
 .nav{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,4vw,56px);max-width:1400px;margin:auto}
@@ -72,8 +72,7 @@ header .ic .cnt{position:absolute;top:2px;right:0;margin:0;padding:0 5px;min-wid
 /* Homepage header — kept identical on every storefront page */
 :root{--k:var(--ink,#171717);--l:var(--line,#e4e4e4);--c:var(--brown,#38251F)}
 .bar{background:var(--k);color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
-#hd{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--l);transition:transform .35s}
-#hd.s{background:#fff;border-color:var(--l)}#hd.h{transform:translateY(-100%)}
+#hd{position:sticky;top:37px;z-index:100;background:#fff;border-bottom:1px solid var(--l);transition:none}#hd.s{background:#fff;border-color:var(--l)}
 #hd .nav{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,4vw,56px);max-width:1400px;margin:auto;row-gap:14px}
 #hd .nav .links{grid-column:1/-1;grid-row:2;justify-self:center;position:static;display:flex;flex-direction:row;gap:clamp(14px,3.4vw,44px);width:auto;padding:0;background:none;transform:none;inset:auto;z-index:auto;font:400 14px var(--sans);color:#2b2826;white-space:nowrap}
 #hd .nav .tools{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:6px;align-items:center}
