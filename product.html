@@ -168,6 +168,88 @@ h1,.related-title,.related-name{color:#241612}
 .recently-viewed .related-head{margin-bottom:30px}
 @media(max-width:760px){.recently-viewed{margin:-12px auto 65px;padding:0 14px}}
 
+
+/* Refined typography and spacing for both product discovery sections */
+.related,.recently-viewed{
+ color:var(--ink);
+}
+.related{
+ margin:88px auto 96px;
+}
+.related-head{
+ text-align:center;
+ margin:0 0 34px;
+}
+.related-kicker{
+ font:500 9px/1.4 var(--sans);
+ letter-spacing:.24em;
+ text-transform:uppercase;
+ color:#8b704c;
+ margin:0 0 10px;
+}
+.related-title{
+ font:500 clamp(34px,3.6vw,46px)/1.04 var(--serif);
+ letter-spacing:-.012em;
+ color:#241612;
+ margin:0;
+}
+.related-grid{
+ gap:28px 20px;
+}
+.related-card{
+ text-align:left;
+}
+.related-media{
+ aspect-ratio:4/5;
+ background:#f5f1ed;
+}
+.related-media img{
+ transition:transform .8s cubic-bezier(.2,.65,.25,1);
+}
+.related-card:hover .related-media img{
+ transform:scale(1.035);
+}
+.related-name{
+ font:500 14px/1.45 var(--sans);
+ letter-spacing:.015em;
+ color:#241612;
+ margin:14px 0 4px;
+}
+.related-price{
+ font:400 12px/1.5 var(--sans);
+ letter-spacing:.035em;
+ color:#806f63;
+}
+.recently-viewed{
+ position:relative;
+ margin:0 auto 100px;
+ padding:74px clamp(18px,4vw,56px) 0;
+}
+.recently-viewed:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:clamp(18px,4vw,56px);
+ right:clamp(18px,4vw,56px);
+ height:1px;
+ background:var(--line);
+}
+.recently-viewed .related-head{
+ margin-bottom:34px;
+}
+@media(max-width:760px){
+ .related{margin:58px auto 72px;padding:0 14px}
+ .related-head{margin-bottom:24px}
+ .related-kicker{font-size:8px;letter-spacing:.2em;margin-bottom:8px}
+ .related-title{font-size:34px;line-height:1.05}
+ .related-grid{gap:24px 12px}
+ .related-name{font-size:13px;line-height:1.4;margin:11px 0 4px}
+ .related-price{font-size:11px}
+ .recently-viewed{margin:0 auto 72px;padding:48px 14px 0}
+ .recently-viewed:before{left:14px;right:14px}
+ .recently-viewed .related-head{margin-bottom:24px}
+}
+
 </style>
 </head>
 <body>
