@@ -111,7 +111,7 @@ header .ic .cnt{position:absolute;top:2px;right:0;margin:0;padding:0 5px;min-wid
 
 
 /* You may also like */
-.related{max-width:1400px;margin:76px auto 90px;padding:0 clamp(18px,4vw,56px)}
+.related{display:block!important;visibility:visible!important;width:100%;max-width:1400px;margin:76px auto 90px;padding:0 clamp(18px,4vw,56px);clear:both}
 .related-head{text-align:center;margin:0 0 30px}
 .related-kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .related-title{font:500 clamp(32px,4vw,48px)/1.05 var(--serif);letter-spacing:.01em;margin:0;color:var(--ink)}
@@ -178,8 +178,8 @@ h1,.related-title,.related-name{color:#241612}
 <main>
  <div class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <span id="category">Collection</span></div>
  <section class="product" id="product"><div class="gallery"><div class="gallery-shot"><div class="placeholder">JUWAIRIA</div></div></div><div class="info"><div class="eyebrow">JUWAIRIA PIECE</div><h1>Loading…</h1></div></section>
-</main>
 <section class="related" id="related"><div class="related-head"><div class="related-kicker">CURATED FOR YOU</div><h2 class="related-title">You may also like</h2></div><div class="related-grid" id="relatedGrid"><a class="related-card" href="product.html?id=1"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Nile Drop Necklace</h3><div class="related-price">EGP 2,450</div></a><a class="related-card" href="product.html?id=4"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Scarab Studs</h3><div class="related-price">EGP 1,350</div></a><a class="related-card" href="product.html?id=7"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Sphinx Signet Ring</h3><div class="related-price">EGP 2,900</div></a><a class="related-card" href="product.html?id=10"><div class="related-media"><div class="related-placeholder">JUWAIRIA</div></div><h3 class="related-name">Papyrus Cuff</h3><div class="related-price">EGP 3,400</div></a></div></section>
+</main>
 
 <section class="recently-viewed" id="recentlyViewed" hidden>
  <div class="related-head"><div class="related-kicker">BACK TO YOUR DISCOVERIES</div><h2 class="related-title">Recently viewed</h2></div>
@@ -223,33 +223,9 @@ function show(p){
  document.title="JUWAIRIA — "+name;document.getElementById("category").textContent=cat;
  const original=Number(p.original_price||p.compare_at_price||0);const sale=original>Number(price||0);const material=p.material||p.finish||"Gold-tone finish";const sizing=p.sizing||p.size_details||"Designed for a comfortable everyday fit.";root.innerHTML='<div class="gallery" id="gallery">'+shots+'</div><div class="info"><div class="crumb"><a href="index.html">Home</a> / '+esc(cat)+'</div><h1>'+esc(name)+'</h1><div class="price">'+money(price)+(sale?' <s style="color:#777;font-size:12px;margin-left:10px">'+money(original)+'</s>':'')+'</div><p class="description">'+esc(desc)+'</p><div style="margin:24px 0 18px;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase">'+esc(material)+'</div><div class="stock">'+(stock>0?"In stock · ships soon":"Currently sold out")+'</div><button class="add" id="add" '+(stock<=0?"disabled":"")+'>Add to bag</button><div class="message" id="message"></div><div class="perks">Sign in to discover your JUWAIRIA rewards <span style="margin-left:auto">›</span></div><details class="details"><summary>Details</summary><div class="details-body">'+esc(desc||"A considered JUWAIRIA design, made to become part of your everyday collection.")+'</div></details><details class="details"><summary>Materials</summary><div class="details-body">'+esc(material)+'. To preserve its finish, avoid direct contact with water, perfume and cosmetics.</div></details><details class="details"><summary>Sizing</summary><div class="details-body">'+esc(sizing)+'</div></details><details class="details"><summary>Shipping & returns</summary><div class="details-body">Delivery options and estimated timing are confirmed at checkout. For assistance with your order, please contact JUWAIRIA customer care.</div></details></div>';
  renderYouMayAlsoLike(p);
-  renderRecentlyViewed(p);
  document.querySelectorAll(".gallery-shot[data-image]").forEach(btn=>btn.addEventListener("click",()=>openLightbox(Number(btn.dataset.image))));
  const btn=document.getElementById("add");
  if(btn)btn.onclick=()=>{let bag={};try{bag=JSON.parse(localStorage.getItem("jb")||"{}")||{}}catch(e){}const key=String(p.id??id);if((Number(bag[key])||0)+1>stock){document.getElementById("message").textContent="Not enough stock available.";return}bag[key]=(Number(bag[key])||0)+1;localStorage.setItem("jb",JSON.stringify(bag));document.getElementById("message").textContent="Added to your bag.";btn.textContent="Added to bag";};
-}
-
-function renderRecentlyViewed(current){
- const section=document.getElementById("recentlyViewed");
- const grid=document.getElementById("recentlyViewedGrid");
- if(!section||!grid)return;
- const key="juwairia_recently_viewed";
- let viewed=[];
- try{viewed=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(viewed))viewed=[]}catch(e){viewed=[]}
- const currentId=String(current.id??id??"");
- const previous=viewed.filter(item=>String(item.id)!==currentId).slice(0,4);
- if(previous.length){
-  grid.innerHTML=previous.map(item=>{
-   const image=item.image_url||"";
-   return '<a class="related-card" href="product.html?id='+encodeURIComponent(item.id)+'"><div class="related-media">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy">':'<div class="related-placeholder">JUWAIRIA</div>')+'</div><h3 class="related-name">'+esc(item.name)+'</h3><div class="related-price">'+money(item.price)+'</div></a>';
-  }).join("");
-  section.hidden=false;
- }else{
-  section.hidden=true;
- }
- const record={id:current.id??id,name:current.name??current.n??"JUWAIRIA Piece",price:current.price??current.p??0,image_url:current.image_url||imageList(current)[0]||""};
- viewed=[record,...viewed.filter(item=>String(item.id)!==currentId)].slice(0,8);
- try{localStorage.setItem(key,JSON.stringify(viewed))}catch(e){}
 }
 
 async function renderYouMayAlsoLike(current){
