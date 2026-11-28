@@ -289,6 +289,7 @@ footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:
 <script>
 let P=[];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>P.find(x=>x.id==i);
+const normalizeCategory=v=>{const x=String(v||"sets").trim().toLowerCase();const map={necklace:"Necklaces",necklaces:"Necklaces",chain:"Necklaces",chains:"Necklaces",pendant:"Necklaces",pendants:"Necklaces",earring:"Earrings",earrings:"Earrings",ring:"Rings",rings:"Rings",bracelet:"Bracelets",bracelets:"Bracelets",cuff:"Bracelets",cuffs:"Bracelets",set:"Sets",sets:"Sets"};return map[x]||"Sets"};
 let storeDb=null,storeReady=false;try{const cfg=window.JUWAIRIA_SUPABASE;if(cfg&&window.supabase)storeDb=window.supabase.createClient(cfg.url,cfg.anonKey)}catch(e){console.error(e)}
 const fmt=v=>"EGP "+v.toLocaleString("en-US");
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -413,7 +414,7 @@ async function connectStorefront(){
   const {data,error}=await storeDb.from("products").select("id,name,category,price,description,image_url,stock,active,featured,personality,is_new,best_seller,lookbook").eq("active",true).order("created_at",{ascending:false});
   if(error)throw error;
   if(data&&data.length){
-   P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
+   P=data.map(r=>({id:Number(r.id),n:r.name,c:normalizeCategory(r.category),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
    $("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>{const p=P.find(x=>x.c===c&&x.img);return `<button class="cat" data-f="${c}" data-go><div class="ph">${p?`<img src="${p.img}" alt="${c}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:""}</div><b>${c}</b><i class="arn">${({Necklaces:"عقود",Earrings:"حلقان",Rings:"خواتم",Bracelets:"أساور",Sets:"أطقم"})[c]}</i></button>`}).join("");
    const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));storeReady=true;
   }else{P=[];storeReady=false}
