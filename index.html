@@ -406,9 +406,9 @@ async function connectStorefront(){
   if(data&&data.length){
    P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
    const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));storeReady=true;
-  }else{P=[];storeReady=false}
+  }else{storeReady=false;console.warn("No active Supabase products; keeping the storefront catalog visible")}
   save();renderAll();route();if(dMode==="co")showCo();
- }catch(e){console.error("Catalog load failed",e);storeReady=false;toast("Store connection needs attention")}
+ }catch(e){console.error("Catalog load failed",e);storeReady=false;renderAll();route();toast("Showing storefront catalog while the store reconnects")}
 }
 connectStorefront();
 </script></body></html>
