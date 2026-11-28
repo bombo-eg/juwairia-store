@@ -293,7 +293,7 @@ $("#fc").innerHTML=["all","Necklaces","Earrings","Rings","Bracelets","Sets"].map
 $("#wc").textContent=wl.length;$("#wc").hidden=!wl.length;updH();$("#wb").classList.toggle("has",wl.length>0);const bn=Object.values(bag).reduce((a,b)=>a+b,0);$("#bc").textContent=bn;$("#bc").hidden=!bn;if(quizRes)renderRes()}
 $("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>{const p=P.find(x=>x.c===c&&x.img);return `<button class="cat" data-f="${c}" data-go><div class="ph">${p?`<img src="${p.img}" alt="${c}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:""}</div><b>${c}</b><i class="arn">${({Necklaces:"عقود",Earrings:"حلقان",Rings:"خواتم",Bracelets:"أساور",Sets:"أطقم"})[c]}</i></button>`}).join("");
 const save=()=>{ls.set("jb",bag);ls.set("jw",wl);renderAll();if(dMode=="bag")showBag();if(dMode=="wl")showWl()};
-const add=(id,n=1)=>{bag[id]=(bag[id]||0)+n;save();toast(byId(id).n+" added to bag")};
+const add=(id,n=1)=>{const p=byId(id);if(!p)return;if(Number.isFinite(p.stock)&&p.stock<(bag[id]||0)+n){toast(p.stock>0?"Only "+p.stock+" left in stock":"This piece is currently out of stock");return}bag[id]=(bag[id]||0)+n;save();toast(p.n+" added to bag")};
 /* drawer */
 let dMode="";const openD=m=>{dMode=m;$("#dr").classList.add("o");$("#dim").classList.add("o")};
 const closeAll=()=>{dMode="";["#dr","#dim","#qv"].forEach(s=>$(s).classList.remove("o"))};
@@ -405,10 +405,11 @@ async function connectStorefront(){
   if(error)throw error;
   if(data&&data.length){
    P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
+   $("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>{const p=P.find(x=>x.c===c&&x.img);return `<button class="cat" data-f="${c}" data-go><div class="ph">${p?`<img src="${p.img}" alt="${c}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:""}</div><b>${c}</b><i class="arn">${({Necklaces:"عقود",Earrings:"حلقان",Rings:"خواتم",Bracelets:"أساور",Sets:"أطقم"})[c]}</i></button>`}).join("");
    const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));storeReady=true;
   }else{P=[];storeReady=false}
   save();renderAll();route();if(dMode==="co")showCo();
- }catch(e){console.error("Catalog load failed",e);storeReady=false;toast("Store connection needs attention")}
+ }catch(e){console.error("Catalog load failed",e);P=[];storeReady=false;renderAll();route();toast("Store connection needs attention")}
 }
 connectStorefront();
 </script></body></html>
