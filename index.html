@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>JUWAIRIA</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Reem+Kufi:wght@500&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 :root{--w:#fff;--k:#171717;--c:#38251F;--g:#6f6f6f;--l:#e4e4e4;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -16,8 +16,8 @@ h2{font-size:clamp(32px,5vw,56px);letter-spacing:-.01em}
 .btn{display:inline-block;padding:14px 30px;border:1px solid var(--k);transition:background .3s,color .3s,border-color .3s;letter-spacing:.04em}
 .btn:hover,.btn.dk{background:var(--c);border-color:var(--c);color:#fff}.btn.dk:hover{background:var(--k);border-color:var(--k)}
 .bar{background:var(--k);color:#fff;text-align:center;font-size:12.5px;padding:8px 12px;letter-spacing:.04em}
-header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--l);transition:transform .35s}
-header.s{background:#fff;border-color:var(--l)}header.h{transform:translateY(-100%)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0);border-bottom:1px solid transparent;transition:background-color .5s ease,border-color .5s ease,transform .35s}
+header.s{background:rgba(255,255,255,.96);border-color:var(--l)}header.h{transform:translateY(-100%)}
 .nav{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,4vw,56px);max-width:1400px;margin:auto}.nav .links{grid-column:1;grid-row:1;justify-self:start}.nav .tools{grid-column:3;grid-row:1;justify-self:end}
 .logo{grid-column:2;grid-row:1;justify-self:center;text-align:center;line-height:1;margin-right:-.22em;font-family:var(--serif);font-size:60px;letter-spacing:.22em;font-weight:500}footer .logo{margin-right:0}
 .links{display:flex;gap:22px;font-size:13px;color:#4a4643}.links a{position:relative}.links a:after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:0;background:var(--c);transition:width .3s}.links a:hover:after{width:100%}
@@ -153,15 +153,83 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
 .cp{box-shadow:0 16px 40px rgba(0,0,0,.14)}.m{background:#f3f3f3;border-radius:0}.m.u{background:var(--c)}
 .toast{font:400 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:15px 24px}
 @media(max-width:600px){.grid{gap:36px 14px}.act button{font-size:10px;letter-spacing:.06em}}
-
-
-/* Transparent homepage header over the hero; solid on scroll/hover */
-header#hd{background:transparent;border-bottom-color:transparent;box-shadow:none;transition:background-color .35s,border-color .35s,transform .35s}
-header#hd:not(.s) .links,header#hd:not(.s) .tools,header#hd:not(.s) .tl,header#hd:not(.s) .ic,header#hd:not(.s) .logo{color:#000}
-header#hd:not(.s) .links a:after{background:#000}
-header#hd.s{background:#fff;border-bottom-color:var(--l);box-shadow:0 4px 18px rgba(0,0,0,.04)}
-header#hd.s .links,header#hd.s .tools,header#hd.s .tl,header#hd.s .ic,header#hd.s .logo{color:var(--k)}
-header#hd.s .links a:after{background:var(--c)}
+/* the inscription */
+:root{--kufi:"Reem Kufi","Segoe UI",Tahoma,sans-serif}
+.arn,.arw{font:500 15px/1.3 var(--kufi);letter-spacing:0;font-style:normal;color:var(--c);direction:rtl;text-align:left}
+.card .arn{margin-top:4px}.arw{font-size:30px;margin-top:10px}.ch .arn{margin-left:10px}
+.res .card .arn,.sum .card .arn{color:rgba(255,255,255,.72)}
+.sec h2,.sum .in h2{font-size:clamp(28px,3.8vw,46px);font-weight:500;letter-spacing:.07em;text-transform:uppercase;line-height:1.12}
+h2[data-ar]:before{content:attr(data-ar);display:block;font:500 15px/1 var(--kufi);letter-spacing:0;text-transform:none;color:var(--c);margin-bottom:16px}
+.sum h2[data-ar]:before{color:rgba(255,255,255,.75)}
+.card{position:relative}.card:not(:nth-child(4n+1)):before{content:"";position:absolute;left:-10px;top:0;bottom:0;width:1px;background:var(--l)}
+@media(max-width:900px){.card:not(:nth-child(4n+1)):before{display:block}.card:nth-child(2n+1):before{display:none}.card:nth-child(2n):before{display:block}}
+.res .card:before,.sum .card:before{background:rgba(255,255,255,.2)}
+.hero{overflow:hidden}.hero:after{content:"جويرية";position:absolute;right:clamp(18px,4vw,56px);top:clamp(130px,22vh,200px);padding-right:18px;border-right:1px solid #fff;writing-mode:vertical-rl;font:500 clamp(24px,3vw,38px)/1 var(--kufi);color:#fff;mix-blend-mode:difference;opacity:.85;pointer-events:none}
+footer .c>div+div{border-left:1px solid var(--l);padding-left:28px}
+@media(max-width:700px){footer .c>div+div{padding-left:18px}footer .c>div:nth-child(odd){border-left:0;padding-left:0}.hero:after{display:none}}
+/* inscription, more */
+.cat .arn{position:absolute;right:14px;bottom:15px;z-index:1;font-size:17px;transition:color .4s}.cat:hover .arn{color:#fff}
+.card .pr .arn{margin-left:12px;font-size:14px;color:var(--g)}.res .card .pr .arn,.sum .card .pr .arn{color:rgba(255,255,255,.6)}
+@media(max-width:420px){.card .pr .arn{display:none}}
+.bar:after{content:"التوصيل مجاني في القاهرة والجيزة للطلبات فوق ١٥٠٠ جنيه";font:500 13px var(--kufi);letter-spacing:0;text-transform:none;margin-left:22px;padding-left:22px;border-left:1px solid rgba(255,255,255,.3)}
+@media(max-width:700px){.bar:after{display:none}}
+header .nav .links a[data-ar]:before{content:attr(data-ar);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 15px/1 var(--kufi);color:var(--k);opacity:0;transition:opacity .35s;white-space:nowrap}
+header .nav .links a[data-ar]:hover{color:transparent}header .nav .links a[data-ar]:hover:before{opacity:1}
+.hero p:after{content:"جواهر تفضل معاكي";display:block;margin-top:8px;font:500 17px/1.3 var(--kufi);color:var(--c)}
+footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:500 14px/1 var(--kufi);letter-spacing:0;text-transform:none;color:var(--c)}
+.quiz{position:relative}.quiz:before{content:"إنتي مين؟";position:absolute;left:clamp(18px,3vw,48px);top:70px;padding-right:18px;border-right:1px solid #333;writing-mode:vertical-rl;font:500 clamp(54px,7vw,100px)/1 var(--kufi);color:#232323;text-shadow:-1px -1px 0 #000,1px 1px 0 rgba(255,255,255,.07);pointer-events:none}
+@media(max-width:1100px){.quiz:before{display:none}}
+/* canon, senet, scroll, obelisk, relief */
+.card .im:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 3px 3px 9px rgba(0,0,0,.22),inset -2px -2px 5px rgba(255,255,255,.75)}
+.card .im:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s var(--ease);mix-blend-mode:difference;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:calc(100%/9) calc(100%/11.25)}
+.card:hover .im:after{opacity:1}
+.card .wl{z-index:2}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);height:22px;max-width:300px;margin:0 auto 30px;background:none;border:1px solid rgba(255,255,255,.35)}
+.prog b{position:relative;border-left:1px solid rgba(255,255,255,.35);transition:background-color .4s}.prog b:first-child{border-left:0}.prog b.d{background:rgba(255,255,255,.12)}
+.prog b.c:after{content:"";position:absolute;left:50%;top:50%;width:10px;height:13px;margin:-6px 0 0 -5px;background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.drawer.o{animation:unroll .75s var(--ease) both}.modal.o .mb{animation:unroll .6s var(--ease) both}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.drawer:before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,0));pointer-events:none}
+#obe{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:12px;height:150px;z-index:40;pointer-events:none;mix-blend-mode:difference;background:rgba(255,255,255,.3);clip-path:polygon(50% 0,100% 10%,86% 100%,14% 100%)}
+#obe i{position:absolute;left:0;right:0;bottom:0;height:100%;background:#fff;transform-origin:bottom;transform:scaleY(var(--p,0))}
+@media(max-width:1000px){#obe{display:none}}
+/* category + product pages */
+.card .im,.card h3{cursor:pointer}
+.view{max-width:1400px;margin:auto;padding:8px clamp(18px,4vw,56px) 110px}
+.crumb{display:flex;gap:12px;align-items:center;font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:6px 0 40px;color:var(--g)}.crumb a:hover{color:var(--c)}.crumb b{color:var(--k);font-weight:500}.crumb i{font-style:normal}
+.view h1{font:500 clamp(46px,8.5vw,116px)/.98 var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.arn.big{font-size:clamp(22px,2.6vw,32px);margin-top:14px}
+.lede{font:italic 400 22px/1.4 var(--serif);max-width:460px;margin:22px 0 0}
+.vch{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,72px);align-items:end;padding-bottom:56px;border-bottom:1px solid var(--k)}
+.vch .ph{aspect-ratio:5/4;border-top:4px solid var(--c);box-shadow:inset 3px 3px 9px rgba(0,0,0,.18)}
+.vcn{margin-top:26px;font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.vcb{display:grid;grid-template-columns:220px 1fr;gap:clamp(24px,4vw,56px);padding-top:44px;align-items:start}
+.rail{position:sticky;top:170px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-right:1px solid var(--l);padding-right:24px}
+.rail h4{font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;margin:22px 0 8px;color:var(--g)}.rail h4:first-child{margin-top:0}
+.rail .chip{text-align:left}.rail .chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.rail .cl{display:flex;justify-content:space-between;width:100%;padding:8px 0;border-bottom:1px solid var(--l);font-size:14px}.rail .cl:hover{color:var(--c)}
+.vcg{grid-template-columns:repeat(3,1fr)}.vcg .fx{grid-column:span 2}.vcg .fx .im{aspect-ratio:8/5}
+.vpw{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,5vw,80px);align-items:start}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gal .g{position:relative}.gal .g:first-child{grid-column:1/-1}
+.gal .g .ph{aspect-ratio:4/5}.gal .g:first-child .ph{aspect-ratio:1/1}
+.gal .g:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 3px 3px 9px rgba(0,0,0,.22),inset -2px -2px 5px rgba(255,255,255,.75)}
+.gal .g:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s var(--ease);mix-blend-mode:difference;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:calc(100%/9) calc(100%/9)}
+.gal.on .g:after{opacity:1}
+.info{position:sticky;top:170px}.info .lab{display:block;font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--c);margin-bottom:20px}
+.info h1{font-size:clamp(34px,4.4vw,60px)}.vpp{font:400 22px/1 var(--sans);letter-spacing:.06em;margin:24px 0 0;display:flex;gap:16px;align-items:baseline}.vpp .arn{font-size:17px;color:var(--g)}
+.vpa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:30px 0 26px}.vpa .q{margin:0}.vpa .btn.on{background:var(--c);border-color:var(--c);color:#fff}
+.info details{border-top:1px solid var(--l);padding:16px 0}.info details:last-child{border-bottom:1px solid var(--l)}.info summary{cursor:pointer;font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase}.info details p{margin:12px 0 0;color:var(--g)}
+.vs{margin-top:96px}.vs h2{font-size:clamp(28px,3.6vw,44px);font-weight:500;letter-spacing:.07em;text-transform:uppercase;margin-bottom:34px}
+@media(max-width:900px){.vch,.vpw{grid-template-columns:1fr}.vcb{grid-template-columns:1fr}.rail{position:static;flex-direction:row;flex-wrap:wrap;border:0;padding:0;gap:8px}.rail h4,.rail .cl{display:none}.vcg{grid-template-columns:repeat(2,1fr)}.vcg .fx{grid-column:span 2}.info{position:static}.view h1{letter-spacing:.04em}}
+/* look, bar, continue */
+.grid>*{min-width:0}.act button{min-width:0;overflow:hidden}@media(max-width:1000px){.act button{font-size:10.5px;letter-spacing:.08em}}
+.lk{display:grid;border:1px solid var(--k)}.lr{display:grid;grid-template-columns:auto 56px 1fr auto;gap:18px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--l);cursor:pointer}.lr:first-child{grid-template-columns:56px 1fr auto}
+.lr .ph{width:56px;aspect-ratio:4/5}.lr span{font:400 20px var(--serif)}.lr b{font:400 13px var(--sans);letter-spacing:.08em}
+.lr input{height:auto;width:18px;padding:0;accent-color:var(--c)}
+.lt{display:flex;align-items:center;gap:20px;padding:18px 20px;flex-wrap:wrap}.lt span{font:500 11px var(--sans);letter-spacing:.18em;text-transform:uppercase}.lt b{font:400 22px var(--sans);letter-spacing:.06em;margin-right:auto}
+.vbar{display:none}.lk,.lr,.lr span{min-width:0}@media(max-width:600px){.lr{grid-template-columns:auto 44px minmax(0,1fr) auto;gap:10px;padding:12px 12px}.lr:first-child{grid-template-columns:44px minmax(0,1fr) auto}.lr .ph{width:44px}.lr span{font-size:17px}.lr b{font-size:12px;letter-spacing:.04em}.lt{padding:14px 12px;gap:12px}.lt .btn{width:100%}}
+@media(max-width:900px){#v-prod:not([hidden]) .vbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--k);padding:12px 18px;justify-content:space-between;align-items:center;font:400 14px/1.3 var(--sans)}body:has(#v-prod:not([hidden])) .chat{bottom:88px}}
+.cont{display:grid;grid-template-columns:repeat(2,1fr)}.cont a{border:1px solid var(--c);margin:0 -1px -1px 0;padding:38px 26px;display:flex;justify-content:space-between;align-items:center;font:500 clamp(20px,3vw,34px) var(--serif);letter-spacing:.06em;text-transform:uppercase;transition:background-color .4s,color .4s}.cont a:hover{background:var(--c);color:#fff}.cont .arn{color:inherit;font-size:20px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script></head><body>
 <div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div>
 <header id="hd"><div class="nav"><a class="logo" href="#top">JUWAIRIA</a>
@@ -173,7 +241,7 @@ header#hd.s .links a:after{background:var(--c)}
 <section class="sec" id="cats"><div class="head"><h2>Shop by category</h2></div><div class="cats" id="catg"></div></section>
 <section class="sec" id="new"><div class="head"><h2>New arrivals</h2></div><div class="grid" id="g-new"></div></section>
 <section class="quiz" id="quiz"><div class="in" id="qz"></div></section>
-<section class="sec two" id="featured"><div class="ph"><span>Featured campaign video or image · assets/video/campaign.mp4</span></div><div><h2>The Nefertari Edit</h2><p style="max-width:420px;margin:20px 0 28px">Cartouche shapes and lotus lines, reworked in clean, wearable proportions. A small collection built around one idea: jewelry you keep.</p><a class="btn dk" href="category.html?category=necklaces">Explore the collection</a><div class="grid" id="g-feat" style="grid-template-columns:repeat(2,1fr);margin-top:36px"></div></div></section>
+<section class="sec two" id="featured"><div class="ph"><span>Featured campaign video or image · assets/video/campaign.mp4</span></div><div><h2>The Nefertari Edit</h2><p style="max-width:420px;margin:20px 0 28px">Cartouche shapes and lotus lines, reworked in clean, wearable proportions. A small collection built around one idea: jewelry you keep.</p><button class="btn dk" data-f="Necklaces" data-go>Explore the collection</button><div class="grid" id="g-feat" style="grid-template-columns:repeat(2,1fr);margin-top:36px"></div></div></section>
 <section class="sec" id="best"><div class="head"><h2>Best sellers</h2></div><div class="grid" id="g-best"></div></section>
 <section class="sec" id="look"><div class="look"><div class="lf"><div class="ph"><span>Model photography · assets/images/look.jpg (4:5)</span></div><div id="hsw"></div></div><div><h2>Shop her look</h2><p>Tap a piece to see it. Or take the whole look.</p><div class="pop" id="pop"><p>Select a glowing point on the photo.</p></div><button class="btn dk" id="look-all"></button></div></div></section>
 <section class="tvs" id="tv"><div class="tvw"><div class="tv" id="tvb"><div class="scr" id="scr"><div class="adph"><div>JUWAIRIA ad goes here<br><small style="font:12px var(--sans)">assets/video/tv-ad.mp4</small></div></div><video id="tvv" playsinline preload="none" style="display:none"></video><canvas id="stat" width="240" height="180"></canvas><div class="off"></div><div class="lines"></div></div>
@@ -184,48 +252,48 @@ header#hd.s .links a:after{background:var(--c)}
 <section class="sec two" id="story"><div><h2>Our story</h2><p style="max-width:440px;margin-top:20px">JUWAIRIA began with a grandmother’s drawer in Cairo: small pieces, worn daily, never forgotten. We design in that spirit. Egyptian symbols, drawn with a modern hand, made to be lived in.</p></div><div class="ph"><span>Brand portrait · assets/images/story.jpg</span></div></section>
 <section class="sec" id="social"><div class="head"><h2>@juwairia</h2><a class="btn" href="https://instagram.com" target="_blank" rel="noopener">Follow on Instagram</a></div><div class="soc" id="soc"></div></section>
 <section class="sec"><div class="rev"><div><q>It looks expensive and feels like mine. I haven’t taken it off since it arrived.</q>Nour, Cairo</div><div><q>The packaging alone made my sister cry. The earrings are delicate and sturdy.</q>Hala, Alexandria</div><div><q>Finally, jewelry that feels Egyptian without looking like a souvenir.</q>Salma, Mansoura</div></div></section>
-<section class="sec news"><h2>Stay close</h2><p>New pieces and private previews, once a month.</p><form id="nf"><input type="email" required placeholder="Email address" aria-label="Email"><button class="btn dk">Subscribe</button></form></section>
+<section class="sec news"><h2>Stay close</h2><p>New pieces and private previews, once a month.</p><form id="nf"><input type="email" required placeholder="Email address · البريد الإلكتروني" aria-label="Email"><button class="btn dk">Subscribe</button></form></section>
 </main>
+<section class="view" id="v-cat" hidden></section><section class="view" id="v-prod" hidden></section>
 <section class="sec" id="shop" style="padding-top:0"><div class="head"><h2>Shop all</h2><div class="filters"><span id="fc"></span><select id="so" aria-label="Sort"><option value="">Featured</option><option value="a">Price, low to high</option><option value="d">Price, high to low</option></select></div></div><div class="grid" id="g-all"></div></section>
-<footer><div class="c"><div><div class="logo" style="font-size:22px">JUWAIRIA</div></div><div><b>Customer care</b><a href="#">Contact us</a><a href="#">Shipping information</a><a href="#">Returns &amp; exchanges</a><a href="#">FAQs</a></div><div><b>Legal</b><a href="#">Privacy policy</a><a href="#">Terms &amp; conditions</a></div><div><b>Follow</b><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a></div></div></footer>
+<footer><div class="c"><div><div class="logo" style="font-size:22px">JUWAIRIA</div><div class="arw">جويرية</div></div><div><b>Customer care</b><a href="#">Contact us</a><a href="#">Shipping information</a><a href="#">Returns &amp; exchanges</a><a href="#">FAQs</a></div><div><b>Legal</b><a href="#">Privacy policy</a><a href="#">Terms &amp; conditions</a></div><div><b>Follow</b><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a></div></div></footer>
 
 <div class="dim" id="dim"></div>
 <aside class="drawer" id="dr" aria-label="Panel"><div style="display:flex;justify-content:space-between;font:400 28px var(--serif)"><span id="dt">Bag</span><button id="dx">Close</button></div><div class="body" id="db"></div><div id="df"></div></aside>
 <div class="modal" id="qv"><div class="mb" id="qb"></div></div>
 <div class="chat"><button class="launch" id="cl">Ask JUWAIRIA</button></div>
-<div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA</span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
-<div class="toast" id="ts"></div>
+<div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA <small class="arn">اسألي جويرية</small></span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
+<div class="toast" id="ts"></div><div id="obe" aria-hidden="true"><i></i></div>
 <script>
-const DEMO_PRODUCTS=[
-{id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"Gold-tone necklace",t:"M",s:1,b:1,stock:10},
-{id:2,n:"Cartouche Pendant",c:"Necklaces",p:3200,m:"Elegant pendant necklace",t:"R",b:1,f:1,stock:10},
-{id:3,n:"Lotus Statement Collar",c:"Necklaces",p:5900,m:"Statement necklace",t:"I",f:1,stock:10},
-{id:4,n:"Scarab Studs",c:"Earrings",p:1350,m:"Classic stud earrings",t:"E",s:1,b:1,stock:10},
-{id:5,n:"Hoop Reverie",c:"Earrings",p:1850,m:"Everyday gold-tone hoops",t:"M",b:1,l:1,stock:10},
-{id:6,n:"Ankh Drop Earrings",c:"Earrings",p:2750,m:"Drop earrings",t:"R",f:1,l:1,stock:10},
-{id:7,n:"Sphinx Signet Ring",c:"Rings",p:2900,m:"Statement signet ring",t:"I",l:1,b:1,stock:10},
-{id:8,n:"Thin Band Trio",c:"Rings",p:1650,m:"Set of three bands",t:"E",s:1,f:1,stock:10},
-{id:9,n:"Heartline Ring",c:"Rings",p:1950,m:"Minimal heartline ring",t:"R",stock:10},
-{id:10,n:"Papyrus Cuff",c:"Bracelets",p:3400,m:"Adjustable cuff bracelet",t:"I",s:1,l:1,stock:10},
-{id:11,n:"Sunline Chain Bracelet",c:"Bracelets",p:1550,m:"Delicate chain bracelet",t:"M",s:1,stock:10},
-{id:12,n:"Eye of Horus Set",c:"Sets",p:4800,m:"Matching necklace and earrings",t:"E",b:1,s:1,stock:10}
-];
-let P=DEMO_PRODUCTS.map(p=>({...p}));
+let P=[
+{id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"18k gold-plated sterling silver, 42 cm",t:"M",s:1,b:1},
+{id:2,n:"Cartouche Pendant",c:"Necklaces",p:3200,m:"Sterling silver, hand-engraved",t:"R",b:1,f:1},
+{id:3,n:"Lotus Statement Collar",c:"Necklaces",p:5900,m:"Gold-plated brass, adjustable",t:"I",f:1},
+{id:4,n:"Scarab Studs",c:"Earrings",p:1350,m:"Sterling silver, 8 mm",t:"E",s:1,b:1},
+{id:5,n:"Hoop Reverie",c:"Earrings",p:1850,m:"18k gold-plated silver, 25 mm",t:"M",b:1,l:1},
+{id:6,n:"Ankh Drop Earrings",c:"Earrings",p:2750,m:"Gold-plated silver, freshwater pearl",t:"R",f:1,l:1},
+{id:7,n:"Sphinx Signet Ring",c:"Rings",p:2900,m:"Sterling silver, sizes 5–9",t:"I",l:1,b:1},
+{id:8,n:"Thin Band Trio",c:"Rings",p:1650,m:"Gold-plated silver, set of three",t:"E",s:1,f:1},
+{id:9,n:"Heartline Ring",c:"Rings",p:1950,m:"Sterling silver, rose quartz",t:"R"},
+{id:10,n:"Papyrus Cuff",c:"Bracelets",p:3400,m:"Gold-plated brass, adjustable",t:"I",s:1,l:1},
+{id:11,n:"Sunline Chain Bracelet",c:"Bracelets",p:1550,m:"18k gold-plated silver, 18 cm",t:"M",s:1},
+{id:12,n:"Eye of Horus Set",c:"Sets",p:4800,m:"Necklace and earrings, sterling silver",t:"E",b:1,s:1}];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>P.find(x=>x.id==i);
-let storeDb=null,storeReady=false;try{const c=window.JUWAIRIA_SUPABASE;if(c&&window.supabase)storeDb=window.supabase.createClient(c.url,c.anonKey)}catch(e){console.error(e)}
+let storeDb=null,storeReady=false;try{const cfg=window.JUWAIRIA_SUPABASE;if(cfg&&window.supabase)storeDb=window.supabase.createClient(cfg.url,cfg.anonKey)}catch(e){console.error(e)}
 const fmt=v=>"EGP "+v.toLocaleString("en-US");
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let bag=ls.get("jb",{}),wl=ls.get("jw",[]),filter="all",q="",sort="";
 const toast=m=>{const t=$("#ts");t.textContent=m;t.classList.add("o");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("o"),1800)};
-const card=p=>`<article class="card"><div class="im"><a href="product.html?id=${encodeURIComponent(p.id)}" aria-label="View ${p.n}" style="position:absolute;inset:0;z-index:1"></a>${p.img?`<img src="${p.img}" alt="${p.n}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:`<div class="ph"><span>${p.n}</span></div>`}<button class="wl ${wl.includes(p.id)?"on":""}" data-w="${p.id}" aria-label="Wishlist" style="z-index:2">♥</button></div><div class="act"><button data-qv="${p.id}">Quick view</button><button data-add="${p.id}" ${p.stock===0?"disabled":""}>${p.stock===0?"Sold out":"Add to bag"}</button></div><h3><a href="product.html?id=${encodeURIComponent(p.id)}">${p.n}</a></h3><div class="pr">${fmt(p.p)}</div></article>`;
+const AR={1:"عقد قطرة النيل",2:"دلاية الخرطوش",3:"طوق اللوتس",4:"حلق الجعران",5:"حلقان الحلم",6:"حلقان عنخ",7:"خاتم أبو الهول",8:"ثلاثية الخواتم الرفيعة",9:"خاتم خط القلب",10:"سوار البردي",11:"سوار خط الشمس",12:"طقم عين حورس"};
+const card=p=>`<article class="card"><div class="im"><div class="ph">${p.img?`<img src="${p.img}" alt="${p.n}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<span>${p.n}<br>assets/images/p${p.id}.jpg</span>`}</div><button class="wl ${wl.includes(p.id)?"on":""}" data-w="${p.id}" aria-label="Wishlist">♥</button></div><div class="act"><button data-qv="${p.id}">Quick view</button><button data-add="${p.id}">Add to bag</button></div><h3>${p.n}</h3><div class="arn">${AR[p.id]||""}</div><div class="pr">${fmt(p.p)}<span class="arn">${p.p.toLocaleString("ar-EG")} ج.م</span></div></article>`;
 const fill=(sel,list)=>$(sel).innerHTML=list.map(card).join("")||"<p>No pieces match yet. Try another search or category.</p>";
 function renderAll(){fill("#g-new",P.filter(p=>p.s).slice(0,4));fill("#g-feat",P.filter(p=>p.f).slice(0,2));fill("#g-best",P.filter(p=>p.b).slice(0,4));fill("#g-sum",P.filter(p=>p.l||p.s).slice(0,4));
 let l=P.filter(p=>(filter=="all"||p.c==filter)&&(!q||(p.n+p.c+p.m).toLowerCase().includes(q)));if(sort)l=[...l].sort((a,b)=>sort=="a"?a.p-b.p:b.p-a.p);fill("#g-all",l);
 $("#fc").innerHTML=["all","Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>`<button class="chip ${c==filter?"on":""}" data-f="${c}">${c=="all"?"All":c}</button>`).join("");
-$("#wc").textContent=wl.length;$("#wc").hidden=!wl.length;$("#wb").classList.toggle("has",wl.length>0);const bn=Object.values(bag).reduce((a,b)=>a+b,0);$("#bc").textContent=bn;$("#bc").hidden=!bn;if(quizRes)renderRes()}
-$("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>`<a class="cat" href="category.html?category=${encodeURIComponent(c.toLowerCase())}"><div class="ph"><span></span></div><b>${c}</b></a>`).join("");
+$("#wc").textContent=wl.length;$("#wc").hidden=!wl.length;updH();$("#wb").classList.toggle("has",wl.length>0);const bn=Object.values(bag).reduce((a,b)=>a+b,0);$("#bc").textContent=bn;$("#bc").hidden=!bn;if(quizRes)renderRes()}
+$("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>`<button class="cat" data-f="${c}" data-go><div class="ph"><span></span></div><b>${c}</b><i class="arn">${({Necklaces:"عقود",Earrings:"حلقان",Rings:"خواتم",Bracelets:"أساور",Sets:"أطقم"})[c]}</i></button>`).join("");
 const save=()=>{ls.set("jb",bag);ls.set("jw",wl);renderAll();if(dMode=="bag")showBag();if(dMode=="wl")showWl()};
-const add=(id,n=1)=>{const p=byId(id);if(!p)return;if(p.stock!=null&&(bag[id]||0)+n>p.stock){toast("Not enough stock");return}bag[id]=(bag[id]||0)+n;save();toast(p.n+" added to bag")};
+const add=(id,n=1)=>{bag[id]=(bag[id]||0)+n;save();toast(byId(id).n+" added to bag")};
 /* drawer */
 let dMode="";const openD=m=>{dMode=m;$("#dr").classList.add("o");$("#dim").classList.add("o")};
 const closeAll=()=>{dMode="";["#dr","#dim","#qv"].forEach(s=>$(s).classList.remove("o"))};
@@ -233,22 +301,25 @@ function showBag(){openD("bag");$("#dt").textContent="Bag";const ids=Object.keys
 $("#db").innerHTML=ids.map(i=>{const p=byId(i);tot+=p.p*bag[i];return `<div class="row"><div class="ph"><span></span></div><div style="flex:1"><b>${p.n}</b><br>${fmt(p.p)}<br><span class="q"><button data-q="${i}" data-d="-1">−</button><span>${bag[i]}</span><button data-q="${i}" data-d="1">+</button></span></div></div>`}).join("")||"<p>Your bag is empty. Start with the new arrivals.</p>";
 $("#df").innerHTML=ids.length?`<p style="display:flex;justify-content:space-between;font-size:18px"><span>Total</span><b>${fmt(tot)}</b></p><button class="btn dk" style="width:100%" id="co">Checkout</button>`:""}
 function showWl(){openD("wl");$("#dt").textContent="Wishlist";$("#db").innerHTML=wl.map(i=>{const p=byId(i);return `<div class="row"><div class="ph"><span></span></div><div style="flex:1"><b>${p.n}</b><br>${fmt(p.p)}<br><button data-add="${i}" style="text-decoration:underline">Add to bag</button> · <button data-w="${i}" style="text-decoration:underline">Remove</button></div></div>`}).join("")||"<p>Tap the heart on any piece to collect it here.</p>";$("#df").innerHTML=""}
-function showCo(){dMode="co";$("#dt").textContent="Checkout";const ids=Object.keys(bag).filter(i=>bag[i]>0&&byId(i));const tot=ids.reduce((n,i)=>n+byId(i).p*bag[i],0);
-$("#db").innerHTML=ids.length?`<form id="cof" class="pay"><input name="customer_name" required minlength="2" maxlength="120" placeholder="Full name" style="width:100%;margin:6px 0"><input name="phone" required placeholder="Phone (01xxxxxxxxx)" pattern="01[0-9]{9}" style="width:100%;margin:6px 0"><input name="address" required minlength="8" maxlength="500" placeholder="Address, city, governorate" style="width:100%;margin:6px 0"><label><input type="radio" name="pm" value="cod" checked>Cash on Delivery</label><label><input type="radio" name="pm" value="instapay">InstaPay (we’ll contact you with transfer details)</label><textarea name="notes" maxlength="1000" placeholder="Delivery notes (optional)" style="width:100%;min-height:75px;border:1px solid var(--l);padding:10px"></textarea><p style="color:var(--g);font-size:13px">Your order will be saved securely. No card payment is taken here. We’ll confirm your order and payment details.</p><button class="btn dk" style="width:100%" ${!storeDb||!storeReady?"disabled":""}>Place order · ${fmt(tot)}</button><p id="checkout-error" role="alert" style="color:#9b3328"></p></form>`:'<p>Your bag is empty.</p>';$("#df").innerHTML="";
-const form=$("#cof");if(!form)return;form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button"),err=$("#checkout-error");if(!storeDb||!storeReady){err.textContent="Store connection unavailable. Please try again.";return}btn.disabled=true;btn.textContent="Placing order…";try{const fd=new FormData(form),items=ids.map(id=>({id:Number(id),quantity:Number(bag[id])}));const {data,error}=await storeDb.rpc("place_order",{p_customer_name:fd.get("customer_name"),p_phone:fd.get("phone"),p_address:fd.get("address"),p_payment_method:fd.get("pm"),p_items:items,p_notes:fd.get("notes")||""});if(error)throw error;bag={};save();closeAll();toast("Order #"+data.order_number+" received");}catch(ex){err.textContent=ex.message||"Could not place your order.";btn.disabled=false;btn.textContent="Try again · "+fmt(tot)}}}
+function showCo(){dMode="co";$("#dt").textContent="Checkout";const ids=Object.keys(bag).filter(i=>bag[i]>0&&byId(i));const tot=ids.reduce((a,i)=>a+byId(i).p*bag[i],0);
+$("#db").innerHTML=ids.length?`<form id="cof" class="pay"><input name="customer_name" required minlength="2" maxlength="120" placeholder="Full name" style="width:100%;margin:6px 0"><input name="phone" required placeholder="Phone (01xxxxxxxxx)" pattern="01[0-9]{9}" style="width:100%;margin:6px 0"><input name="address" required minlength="8" maxlength="500" placeholder="Address, city, governorate" style="width:100%;margin:6px 0"><label><input type="radio" name="pm" value="cod" checked>Cash on Delivery</label><label><input type="radio" name="pm" value="instapay">InstaPay (transfer details are sent after you place the order)</label><textarea name="notes" maxlength="1000" placeholder="Order notes (optional)" style="width:100%;margin:6px 0"></textarea><p style="color:var(--g);font-size:13px">Your order will be saved securely. No card payment is taken here. We’ll confirm your order and payment details.</p><button class="btn dk" style="width:100%" ${!storeDb||!storeReady?"disabled":""}>Place order · ${fmt(tot)}</button><p id="checkout-error" role="alert" style="color:#9b3328"></p></form>`:'<p>Your bag is empty.</p>';$("#df").innerHTML="";
+const form=$("#cof");if(!form)return;form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button"),err=$("#checkout-error");if(!storeDb||!storeReady){err.textContent="Store connection unavailable. Please try again.";return}btn.disabled=true;btn.textContent="Placing order…";try{const fd=new FormData(form),items=ids.map(id=>({id:Number(id),quantity:Number(bag[id])}));const {data,error}=await storeDb.rpc("place_order",{p_customer_name:fd.get("customer_name"),p_phone:fd.get("phone"),p_address:fd.get("address"),p_payment_method:fd.get("pm"),p_items:items,p_notes:fd.get("notes")||""});if(error)throw error;bag={};save();closeAll();toast("Order #"+data.order_number+" received")}catch(ex){err.textContent=ex.message||"Could not place your order.";btn.disabled=false;btn.textContent="Try again"}}}
 function qv(id){const p=byId(id),rel=P.filter(x=>x.c!=p.c&&x.t==p.t).slice(0,2);let rv=ls.get("jr",[]).filter(x=>x!=id);ls.set("jr",[id,...rv].slice(0,6));
-$("#qb").innerHTML=`<button class="x" data-close>×</button>${p.img?`<img src="${p.img}" alt="${p.n}" style="width:100%;height:100%;object-fit:cover">`:`<div class="ph"><span>${p.n}</span></div>`}<div><h3 style="font-size:34px">${p.n}</h3><p class="pr">${fmt(p.p)}</p><p>${p.m}</p><p>${p.stock>0?p.stock+" available":"Currently sold out"} · Cash on Delivery or InstaPay</p><span class="q"><button id="qm">−</button><span id="qn">1</span><button id="qp">+</button></span><div style="margin:16px 0;display:flex;gap:8px"><button class="btn dk" id="qa">Add to bag</button><button class="btn" data-w="${p.id}">Wishlist</button></div>${rel.length?"<b>Pairs well with</b>"+rel.map(r=>`<div class="mp" data-qv="${r.id}" style="cursor:pointer"><div class="ph"><span></span></div>${r.n} · ${fmt(r.p)}</div>`).join(""):""}${rv.length?`<p style="color:var(--g);font-size:13px">Recently viewed: ${rv.slice(0,3).map(i=>byId(i).n).join(", ")}</p>`:""}</div>`;
-$("#qv").classList.add("o");$("#dim").classList.add("o");let n=1;$("#qm").onclick=()=>$("#qn").textContent=n=Math.max(1,n-1);$("#qp").onclick=()=>$("#qn").textContent=n=Math.min(p.stock||1,n+1);$("#qa").disabled=p.stock===0;$("#qa").onclick=()=>{if(n>p.stock){toast("Not enough stock");return}add(id,n);closeAll()}}
+$("#qb").innerHTML=`<button class="x" data-close>×</button><div class="ph"><span>${p.n}<br>Gallery · assets/images/p${p.id}.jpg</span></div><div><h3 style="font-size:34px">${p.n}</h3><div class="arn" style="margin-top:6px">${AR[p.id]||""}</div><p class="pr">${fmt(p.p)}</p><p>${p.m}</p><p>In stock · Cash on Delivery or InstaPay</p><a class="btn" href="#product-${p.id}" data-close style="padding:12px 20px;margin-bottom:14px">View full details</a><br><span class="q"><button id="qm">−</button><span id="qn">1</span><button id="qp">+</button></span><div style="margin:16px 0;display:flex;gap:8px"><button class="btn dk" id="qa">Add to bag</button><button class="btn" data-w="${p.id}">Wishlist</button></div>${rel.length?"<b>Pairs well with</b>"+rel.map(r=>`<div class="mp" data-qv="${r.id}" style="cursor:pointer"><div class="ph"><span></span></div>${r.n} · ${fmt(r.p)}</div>`).join(""):""}${rv.length?`<p style="color:var(--g);font-size:13px">Recently viewed: ${rv.slice(0,3).map(i=>byId(i).n).join(", ")}</p>`:""}</div>`;
+$("#qv").classList.add("o");$("#dim").classList.add("o");let n=1;$("#qm").onclick=()=>$("#qn").textContent=n=Math.max(1,n-1);$("#qp").onclick=()=>$("#qn").textContent=++n;$("#qa").onclick=()=>{add(id,n);closeAll()}}
 /* global clicks */
-document.addEventListener("click",e=>{const t=e.target.closest("[data-add],[data-qv],[data-w],[data-q],[data-f],[data-close]");
+document.addEventListener("click",e=>{const t=e.target.closest("[data-add],[data-qv],[data-w],[data-q],[data-f],[data-close],[data-s],[data-pr]");
 if(e.target.id=="co")return showCo();
+const cd=e.target.closest(".card");if(cd&&!e.target.closest("button")){location.hash="product-"+cd.querySelector("[data-add]").dataset.add;return}
+const ct=e.target.closest(".cat");if(ct){location.hash="cat-"+ct.dataset.f;return}
+if(e.target.closest("[data-canon]")){$("#gal").classList.toggle("on");return}
 if(!t)return;const d=t.dataset;
 if(d.add)add(+d.add);else if(d.qv)qv(+d.qv);else if(d.w){const i=+d.w;wl=wl.includes(i)?wl.filter(x=>x!=i):[...wl,i];save()}
-else if(d.q){const i=d.q,p=byId(i),next=Math.max(0,bag[i]+ +d.d);if(p&&p.stock!=null&&next>p.stock){toast("Not enough stock");return}bag[i]=next;if(!bag[i])delete bag[i];save()}
-else if(d.f){filter=d.f;q="";renderAll();if(d.go!==undefined||t.closest(".links"))$("#shop").scrollIntoView();$("#lk").classList.remove("o")}
-else if(d.close)closeAll()});
+else if(d.q){const i=d.q;bag[i]=Math.max(0,bag[i]+ +d.d);if(!bag[i])delete bag[i];save()}
+else if(d.f){filter=d.f;q="";renderAll();if(d.go!==undefined||t.closest(".links"))goShop();$("#lk").classList.remove("o")}
+else if(d.close)closeAll();else if(d.s!==undefined){cf.s=d.s;renderCat()}else if(d.pr!==undefined){cf.pr=d.pr;renderCat()}});
 $("#bb").onclick=showBag;$("#wb").onclick=showWl;$("#dx").onclick=$("#dim").onclick=closeAll;
-$("#sb").onclick=()=>{const v=prompt("Search JUWAIRIA");if(v!==null){q=v.toLowerCase().trim();filter="all";renderAll();$("#shop").scrollIntoView()}};
+$("#sb").onclick=()=>{const v=prompt("Search JUWAIRIA");if(v!==null){q=v.toLowerCase().trim();filter="all";renderAll();goShop()}};
 $("#so").onchange=e=>{sort=e.target.value;renderAll()};
 $("#bg").onclick=()=>$("#lk").classList.toggle("o");
 $("#nf").onsubmit=e=>{e.preventDefault();e.target.reset();toast("Subscribed (demo: connect your email provider)")};
@@ -267,7 +338,7 @@ E:["The Explorer","Playful, unconventional, experimental.","You treat a jewelry 
 let qi=0,sc={M:0,I:0,R:0,E:0},quizRes=null;
 function qStart(){qi=0;sc={M:0,I:0,R:0,E:0};quizRes=null;qShow()}
 function qShow(){if(qi>=5){const k=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]||"MIRE".indexOf(a)-"MIRE".indexOf(b))[0];quizRes=k;return renderRes()}
-const [h,...o]=Q[qi];$("#qz").innerHTML=`<div class="prog"><i style="width:${qi*20}%"></i></div><p>Question ${qi+1} of 5</p><h2>${qi?h:"WHO ARE YOU, BY JUWAIRIA?"}</h2>${qi?"":`<p>${h}</p>`}<div class="opts">${o.map(x=>{const[k,t]=x.split("|");return `<button data-k="${k}">${t}</button>`}).join("")}</div>`;
+const [h,...o]=Q[qi];$("#qz").innerHTML=`<div class="prog">${[0,1,2,3,4].map(i=>`<b class="${i<qi?"d":i==qi?"c":""}"></b>`).join("")}</div><p>Question ${qi+1} of 5</p><h2>${qi?h:"WHO ARE YOU, BY JUWAIRIA?"}</h2>${qi?"":`<p>${h}</p>`}<div class="opts">${o.map(x=>{const[k,t]=x.split("|");return `<button data-k="${k}">${t}</button>`}).join("")}</div>`;
 $$("#qz [data-k]").forEach(b=>b.onclick=()=>{sc[b.dataset.k]++;qi++;qShow()})}
 function renderRes(){const k=quizRes,[n,tag,desc,sig]=PER[k];const ps=[...P.filter(p=>p.t==k),...P.filter(p=>p.t!=k)].slice(0,4);
 $("#qz").innerHTML=`<div class="res"><p>You are</p><h2>${n}</h2><div class="tag">${tag}</div><p style="max-width:560px;font-size:17px">${desc}</p><p>Signature style: ${sig}</p><div class="grid">${ps.map(card).join("")}</div><button class="btn dk" style="background:#fff;color:var(--k);border-color:#fff" id="qs">Shop my personality</button> <button class="btn" id="qsh">Share result</button> <button class="btn" id="qr">Retake</button></div>`;
@@ -299,22 +370,45 @@ say("The live JUWAIRIA concierge isn’t connected yet. Here’s what I can find
 $("#cl").onclick=()=>{$("#cp").classList.add("o");$("#cl").style.display="none";if(!ms.children.length)say("أهلاً بيكي. أنا جويرية. قوليلي بتدوري على إيه، وأنا أختارلك.")};
 $("#cx").onclick=()=>{$("#cp").classList.remove("o");$("#cl").style.display=""};
 $("#cf").onsubmit=e=>{e.preventDefault();const v=$("#ci").value.trim();if(v){$("#ci").value="";ask(v)}};
-renderAll();qStart();connectStorefront();
+const TAR={"Shop by category":"تسوّقي حسب الفئة","New arrivals":"وصل حديثاً","The Nefertari Edit":"مجموعة نفرتاري","Best sellers":"الأكثر مبيعاً","Shop her look":"تسوّقي إطلالتها","Summer 26’":"صيف ٢٦","Stories":"حكايات","Our story":"حكايتنا","Stay close":"خليكي قريبة","Shop all":"كل القطع"};
+$$("h2").forEach(h=>{const a=TAR[h.textContent.trim()];if(a)h.dataset.ar=a});
+const NAR={"Shop":"تسوّقي","Collections":"المجموعات","New Arrivals":"وصل حديثاً","Summer":"صيف","Our Story":"حكايتنا"},FAR={"Customer care":"خدمة العملاء","Legal":"السياسات","Follow":"تابعينا"};
+$$(".links a").forEach(a=>{const v=NAR[a.textContent.trim()];if(v)a.dataset.ar=v});$$("footer b").forEach(b=>{const v=FAR[b.textContent.trim()];if(v)b.dataset.ar=v});
+addEventListener("scroll",()=>{const m=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty("--p",m>0?scrollY/m:0)},{passive:true});
+let cf={s:"",pr:""},cc="";
+const PR={"":[0,1e9],a:[0,2000],b:[2000,3500],c:[3500,1e9]};
+const CI={Necklaces:["عقود","Chains and pendants drawn from the proportions of the royal collar, worn alone or layered."],Earrings:["حلقان","Small, balanced pieces made to catch the light at the edge of a face."],Rings:["خواتم","Signets and slim bands for the hand that signs."],Bracelets:["أساور","Cuffs and chains worn at the wrist, where gold has always been worn."],Sets:["أطقم","Pieces designed together, so nothing has to be matched."]};
+const goShop=()=>{if(location.hash!=="#shop")location.hash="shop";else route()};
+const updH=()=>$$("#v-cat .wl,#v-prod [data-w]").forEach(b=>b.classList.toggle("on",wl.includes(+b.dataset.w)));
+function renderCat(){let l=P.filter(p=>p.c==cc&&p.p>=PR[cf.pr][0]&&p.p<PR[cf.pr][1]);if(cf.s)l=[...l].sort((a,b)=>cf.s=="a"?a.p-b.p:b.p-a.p);
+$("#vcg").innerHTML=l.map(card).join("")||"<p>No pieces in this range yet.</p>";if(l.length>2)$("#vcg").firstElementChild.classList.add("fx");$("#vcn").textContent=l.length+" piece"+(l.length==1?"":"s");
+$$("#v-cat [data-s],#v-cat [data-pr]").forEach(b=>b.classList.toggle("on",b.dataset.s===cf.s&&b.dataset.pr===undefined||b.dataset.pr===cf.pr&&b.dataset.s===undefined));updH()}
+function showCat(c){cc=c;cf={s:"",pr:""};const[ar,bl]=CI[c];$("#v-cat").innerHTML=`<nav class="crumb"><a href="#top">Home</a><i>/</i><b>${c}</b></nav><div class="vch"><div><h1>${c}</h1><div class="arn big">${ar}</div><p class="lede">${bl}</p><div class="vcn" id="vcn"></div></div><div class="ph"><span>Category campaign image<br>assets/images/${c.toLowerCase()}.jpg</span></div></div><div class="vcb"><aside class="rail"><h4>Sort</h4><button class="chip" data-s="">Featured</button><button class="chip" data-s="a">Price, low to high</button><button class="chip" data-s="d">Price, high to low</button><h4>Price</h4><button class="chip" data-pr="">All</button><button class="chip" data-pr="a">Under EGP 2,000</button><button class="chip" data-pr="b">2,000 to 3,500</button><button class="chip" data-pr="c">Over EGP 3,500</button><h4>Collections</h4>${Object.keys(CI).filter(k=>k!=c).map(k=>`<a class="cl" href="#cat-${k}">${k} <span class="arn">${CI[k][0]}</span></a>`).join("")}</aside><div class="grid vcg" id="vcg"></div></div><div class="vs"><h2>Continue with</h2><div class="cont">${(k=>[1,2].map(i=>k[(k.indexOf(c)+i)%k.length]))(Object.keys(CI)).map(k=>`<a href="#cat-${k}"><span>${k}</span><span class="arn">${CI[k][0]}</span></a>`).join("")}</div></div>`;renderCat();document.title="JUWAIRIA · "+c}
+function showProd(id){const p=byId(id);if(!p)return goShop();const[ar]=CI[p.c];let rv=ls.get("jr",[]).filter(x=>x!=id);ls.set("jr",[+id,...rv].slice(0,8));
+const rel=P.filter(x=>x.id!=id&&(x.t==p.t||x.c==p.c)).slice(0,3),rcv=rv.slice(0,4).map(byId).filter(Boolean);
+$("#v-prod").innerHTML=`<nav class="crumb"><a href="#top">Home</a><i>/</i><a href="#cat-${p.c}">${p.c}</a><i>/</i><b>${p.n}</b></nav><div class="vpw"><div><div class="gal" id="gal">${[1,2,3,4].map(i=>`<div class="g"><div class="ph"><span>${p.n}<br>view ${i} · assets/images/p${p.id}-${i}.jpg</span></div></div>`).join("")}</div><button class="chip" data-canon style="margin-top:14px">Show canon grid</button></div>
+<div class="info"><span class="lab">${p.c} · ${ar}</span><h1>${p.n}</h1><div class="arn big">${AR[p.id]||""}</div><div class="vpp">${fmt(p.p)}<span class="arn">${p.p.toLocaleString("ar-EG")} ج.م</span></div><p class="lede">${CI[p.c][1]}</p>
+<div class="vpa"><span class="q"><button id="pm">−</button><span id="pn">1</span><button id="pp">+</button></span><button class="btn dk" id="pa">Add to bag</button><button class="btn" data-w="${p.id}">Wishlist</button></div>
+<details open><summary>Material</summary><p>${p.m}</p></details><details><summary>Availability</summary><p>In stock. Pay by Cash on Delivery or InstaPay at checkout.</p></details><details><summary>Pairs well with</summary><p>${rel.map(r=>r.n).join(", ")||"Explore the collection"}</p></details></div></div>
+${rel.length?`<section class="vs"><h2>Complete the look</h2><div class="lk"><div class="lr"><div class="ph"></div><span>${p.n}</span><b>${fmt(p.p)}</b></div>${rel.slice(0,2).map(x=>`<label class="lr"><input type="checkbox" checked data-lk="${x.id}"><div class="ph"></div><span>${x.n}</span><b>${fmt(x.p)}</b></label>`).join("")}<div class="lt"><span>Total</span><b id="lkt"></b><button class="btn dk" id="lka">Add the look to bag</button></div></div></section>`:""}<div class="vbar"><span>${p.n}<br>${fmt(p.p)}</span><button class="btn dk" id="pa2">Add to bag</button></div>
+<section class="vs"><h2>Pairs well with</h2><div class="grid" id="vrel">${rel.map(card).join("")}</div></section>${rcv.length?`<section class="vs"><h2>Recently viewed</h2><div class="grid" id="vrv">${rcv.map(card).join("")}</div></section>`:""}`;
+let n=1;$("#pm").onclick=()=>$("#pn").textContent=n=Math.max(1,n-1);$("#pp").onclick=()=>$("#pn").textContent=++n;$("#pa").onclick=()=>add(id,n);$("#pa2").onclick=()=>add(id,1);const lt=()=>{$("#lkt")&&($("#lkt").textContent=fmt(p.p+$$("#v-prod [data-lk]:checked").reduce((a,c)=>a+byId(c.dataset.lk).p,0)))};lt();$$("#v-prod [data-lk]").forEach(c=>c.onchange=lt);if($("#lka"))$("#lka").onclick=()=>{add(id,1);$$("#v-prod [data-lk]:checked").forEach(c=>add(c.dataset.lk,1))};updH();document.title="JUWAIRIA · "+p.n}
+function route(){const h=location.hash.slice(1),m=h.match(/^(cat|product)-(.+)$/);closeAll();
+$("#top").hidden=!!m;$("#shop").hidden=!!m;$("#v-cat").hidden=!(m&&m[1]=="cat"&&CI[m[2]]);$("#v-prod").hidden=!(m&&m[1]=="product");
+if(m&&m[1]=="cat"&&CI[m[2]]){showCat(m[2]);scrollTo(0,0)}else if(m&&m[1]=="product"){showProd(m[2]);scrollTo(0,0)}else{if(m){$("#top").hidden=false;$("#shop").hidden=false}document.title="JUWAIRIA";const t=h&&document.getElementById(h);if(t)setTimeout(()=>t.scrollIntoView(),0)}}
+addEventListener("hashchange",route);
+renderAll();qStart();route();
 async function connectStorefront(){
- if(!storeDb){P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;renderAll();toast("Preview catalog loaded");return}
+ if(!storeDb){storeReady=false;return}
  try{
   const {data,error}=await storeDb.from("products").select("id,name,category,price,description,image_url,stock,active,featured,personality,is_new,best_seller,lookbook").eq("active",true).order("created_at",{ascending:false});
   if(error)throw error;
   if(data&&data.length){
    P=data.map(r=>({id:Number(r.id),n:r.name,c:(r.category||"sets").replace(/^./,x=>x.toUpperCase()),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
-   const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));
-   storeReady=true;
-  }else{
-   P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;toast("Preview catalog loaded — add products to Supabase to enable checkout");
-  }
-  save();renderAll();if(dMode==="co")showCo();
- }catch(e){
-  console.error("Catalog load failed",e);P=DEMO_PRODUCTS.map(p=>({...p}));storeReady=false;renderAll();if(dMode==="co")showCo();toast("Preview catalog loaded — store connection needs attention");
- }
+   const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));storeReady=true;
+  }else{P=[];storeReady=false}
+  save();renderAll();route();if(dMode==="co")showCo();
+ }catch(e){console.error("Catalog load failed",e);storeReady=false;toast("Store connection needs attention")}
 }
+connectStorefront();
 </script></body></html>
