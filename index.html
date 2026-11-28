@@ -287,7 +287,19 @@ footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:
 <div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA <small class="arn">اسألي جويرية</small></span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
 <div class="toast" id="ts"></div><div id="obe" aria-hidden="true"><i></i></div>
 <script>
-let P=[];
+let P=[
+{id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"18k gold-plated sterling silver, 42 cm",t:"M",s:1,b:1,stock:5},
+{id:2,n:"Cartouche Pendant",c:"Necklaces",p:3200,m:"Sterling silver, hand-engraved",t:"R",b:1,f:1,stock:5},
+{id:3,n:"Lotus Statement Collar",c:"Necklaces",p:5900,m:"Gold-plated brass, adjustable",t:"I",f:1,stock:5},
+{id:4,n:"Scarab Studs",c:"Earrings",p:1350,m:"Sterling silver, 8 mm",t:"E",s:1,b:1,stock:5},
+{id:5,n:"Hoop Reverie",c:"Earrings",p:1850,m:"18k gold-plated silver, 25 mm",t:"M",b:1,l:1,stock:5},
+{id:6,n:"Ankh Drop Earrings",c:"Earrings",p:2750,m:"Gold-plated silver, freshwater pearl",t:"R",f:1,l:1,stock:5},
+{id:7,n:"Sphinx Signet Ring",c:"Rings",p:2900,m:"Sterling silver, sizes 5–9",t:"I",l:1,b:1,stock:5},
+{id:8,n:"Thin Band Trio",c:"Rings",p:1650,m:"Gold-plated silver, set of three",t:"E",s:1,f:1,stock:5},
+{id:9,n:"Heartline Ring",c:"Rings",p:1950,m:"Sterling silver, rose quartz",t:"R",stock:5},
+{id:10,n:"Papyrus Cuff",c:"Bracelets",p:3400,m:"Gold-plated brass, adjustable",t:"I",s:1,l:1,stock:5},
+{id:11,n:"Sunline Chain Bracelet",c:"Bracelets",p:1550,m:"18k gold-plated silver, 18 cm",t:"M",s:1,stock:5},
+{id:12,n:"Eye of Horus Set",c:"Sets",p:4800,m:"Necklace and earrings, sterling silver",t:"E",b:1,s:1,stock:5}];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>P.find(x=>x.id==i);
 const normalizeCategory=v=>{const x=String(v||"sets").trim().toLowerCase();const map={necklace:"Necklaces",necklaces:"Necklaces",chain:"Necklaces",chains:"Necklaces",pendant:"Necklaces",pendants:"Necklaces",earring:"Earrings",earrings:"Earrings",ring:"Rings",rings:"Rings",bracelet:"Bracelets",bracelets:"Bracelets",cuff:"Bracelets",cuffs:"Bracelets",set:"Sets",sets:"Sets"};return map[x]||"Sets"};
 let storeDb=null,storeReady=false;try{const cfg=window.JUWAIRIA_SUPABASE;if(cfg&&window.supabase)storeDb=window.supabase.createClient(cfg.url,cfg.anonKey)}catch(e){console.error(e)}
@@ -417,9 +429,9 @@ async function connectStorefront(){
    P=data.map(r=>({id:Number(r.id),n:r.name,c:normalizeCategory(r.category),p:Number(r.price),m:r.description||"",t:r.personality||"M",s:r.is_new?1:0,b:r.best_seller?1:0,f:r.featured?1:0,l:r.lookbook?1:0,img:r.image_url||"",stock:Number(r.stock)||0}));
    $("#catg").innerHTML=["Necklaces","Earrings","Rings","Bracelets","Sets"].map(c=>{const p=P.find(x=>x.c===c&&x.img);return `<button class="cat" data-f="${c}" data-go><div class="ph">${p?`<img src="${p.img}" alt="${c}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:""}</div><b>${c}</b><i class="arn">${({Necklaces:"عقود",Earrings:"حلقان",Rings:"خواتم",Bracelets:"أساور",Sets:"أطقم"})[c]}</i></button>`}).join("");
    const valid=new Set(P.map(p=>String(p.id)));bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(id)));wl=wl.filter(id=>valid.has(String(id)));storeReady=true;
-  }else{P=[];storeReady=false}
+  }else{storeReady=false}
   save();renderAll();route();if(dMode==="co")showCo();
- }catch(e){console.error("Catalog load failed",e);P=[];storeReady=false;renderAll();route();toast("Store connection needs attention")}
+ }catch(e){console.error("Catalog load failed",e);storeReady=false;renderAll();route();toast("Showing saved catalog — store connection needs attention")}
 }
 connectStorefront();
 </script></body></html>
