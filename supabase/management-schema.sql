@@ -258,3 +258,57 @@ end;
 $$;
 revoke all on function public.post_business_purchase(bigint,date,jsonb,numeric,text,text) from public;
 grant execute on function public.post_business_purchase(bigint,date,jsonb,numeric,text,text) to authenticated;
+
+
+-- Transactional stock adjustments. Stock changes and the audit ledger commit together.
+create or replace function public.post_stock_adjustment(
+ p_product_id bigint,
+ p_adjustment_date date,
+ p_type text,
+ p_quantity integer,
+ p_direction text,
+ p_notes text default ''
+) returns bigint
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare
+ v_product public.products%rowtype;
+ v_id bigint;
+ v_direction text:=lower(coalesce(p_direction,''));
+ v_movement_type text;
+begin
+ if not public.is_admin() then raise exception 'Administrator access required'; end if;
+ if p_quantity is null or p_quantity<1 or p_quantity>100000 then raise exception 'Quantity must be between 1 and 100000'; end if;
+ if p_type not in ('Damage','Gift','Adjustment','Gift Return') then raise exception 'Invalid adjustment type'; end if;
+ if p_type in ('Damage','Gift') then v_direction:='out'; end if;
+ if p_type='Gift Return' then v_direction:='in'; end if;
+ if v_direction not in ('in','out') then raise exception 'Choose stock in or stock out'; end if;
+ select * into v_product from public.products where id=p_product_id for update;
+ if not found then raise exception 'Product not found'; end if;
+ if v_direction='out' and coalesce(v_product.stock,0)<p_quantity then raise exception 'Not enough stock for this adjustment'; end if;
+ update public.products
+ set stock=case when v_direction='in' then coalesce(stock,0)+p_quantity else coalesce(stock,0)-p_quantity end,
+     updated_at=now()
+ where id=p_product_id;
+ insert into public.stock_adjustments(product_id,adjustment_date,type,quantity,direction,notes)
+ values(p_product_id,coalesce(p_adjustment_date,current_date),p_type,p_quantity,v_direction,left(coalesce(p_notes,''),1000))
+ returning id into v_id;
+ v_movement_type:=case
+  when p_type='Damage' then 'damage'
+  when p_type='Gift' then 'gift'
+  when p_type='Gift Return' then 'gift_return'
+  when v_direction='in' then 'adjustment_in'
+  else 'adjustment_out'
+ end;
+ insert into public.stock_movements(product_id,movement_date,movement_type,quantity_in,quantity_out,unit_cost,reference_table,reference_id,notes)
+ values(p_product_id,coalesce(p_adjustment_date,current_date)::timestamptz,
+  v_movement_type,
+  case when v_direction='in' then p_quantity else 0 end,
+  case when v_direction='out' then p_quantity else 0 end,
+  coalesce(v_product.avg_cost,0),'stock_adjustments',v_id::text,left(coalesce(p_notes,p_type),1000));
+ return v_id;
+end;
+$$;
+revoke all on function public.post_stock_adjustment(bigint,date,text,integer,text,text) from public;
+grant execute on function public.post_stock_adjustment(bigint,date,text,integer,text,text) to authenticated;
