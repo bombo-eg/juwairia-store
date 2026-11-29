@@ -26,11 +26,10 @@
 </div>
 <div id="admin-app" class="app">
   <aside class="sidebar">
-    <div class="side-brand"><div class="wordmark">JUWAIRIA</div><span>MANAGEMENT</span></div>
+    <div class="side-brand"><div class="brand-mark">J</div><div class="brand-copy"><div class="wordmark">JUWAIRIA</div><span>MANAGEMENT OFFICE</span></div></div>
     <div class="side-scroll">
-      <div class="nav-label">OVERVIEW</div>
-      <button class="nav-item active" data-view="dashboard"><span>◫</span> Dashboard</button>
-      <div class="nav-label">BUSINESS MANAGEMENT</div>
+      <div class="nav-section"><div class="nav-label">WORKSPACE</div><button class="nav-item active" data-view="dashboard"><span>◫</span> Dashboard</button></div>
+      <div class="nav-section business-section"><div class="nav-label">01 — BUSINESS MANAGEMENT</div>
       <button class="nav-item" data-view="products"><span>◇</span> Products & Inventory</button>
       <button class="nav-item" data-view="suppliers"><span>♧</span> Suppliers</button>
       <button class="nav-item" data-view="purchases"><span>↙</span> Purchases</button>
@@ -42,7 +41,8 @@
       <button class="nav-item" data-view="capital"><span>＋</span> Capital</button>
       <button class="nav-item" data-view="reports"><span>▥</span> Reports & Export</button>
       <button class="nav-item" data-view="settings"><span>⚙</span> Business Settings</button>
-      <div class="nav-label">WEBSITE MANAGEMENT</div>
+      </div>
+      <div class="nav-section website-section"><div class="nav-label">02 — WEBSITE CONTROL</div>
       <button class="nav-item" data-view="catalog"><span>◇</span> Store Catalog</button>
       <button class="nav-item" data-view="collections"><span>▦</span> Collections</button>
       <button class="nav-item" data-view="homepage"><span>⌂</span> Homepage Content</button>
@@ -52,11 +52,12 @@
       <button class="nav-item" data-view="promotions"><span>％</span> Discounts & Promotions</button>
       <button class="nav-item" data-view="reviews"><span>☆</span> Reviews</button>
       <button class="nav-item" data-view="seo"><span>◎</span> SEO & Site Settings</button>
+      </div>
     </div>
     <div class="side-bottom"><div id="admin-email" class="admin-email"></div><button id="logout" class="logout">Sign out ↗</button></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow">JUWAIRIA / <span id="crumb">OVERVIEW</span></div><h1 id="page-title">Dashboard</h1></div><div class="top-actions"><span class="live-dot">Connected</span><button id="refresh" class="secondary">Refresh</button></div></header>
+    <header class="topbar"><div><div class="eyebrow">JUWAIRIA / <span id="crumb">OVERVIEW</span></div><h1 id="page-title">Dashboard</h1></div><div class="top-actions"><span class="live-dot">Connected</span></div></header>
     <section id="view" class="view"><div class="loading">Loading your workspace…</div></section>
   </main>
 </div>
