@@ -14,9 +14,12 @@ Serve the repository root over HTTP (not file://), then open `/management/`.
 ## Current implementation stage
 - Separate management shell and Supabase admin authentication.
 - Business and website management navigation.
-- Dashboard counts, basic Products / Suppliers / Expenses / Capital record screens, CSV export and business dropdown settings.
-- Content-only CMS record editor foundation.
-- Purchase posting, stock/cash ledger workflows, returns, COD settlement, complete reporting, collection-product assignment, media upload, and storefront read/write integration are not yet complete. Do not use this as a live accounting system until those workflows and calculations are implemented and tested.
+- Dashboard counts, Products and Suppliers screens, Expenses and Capital records, CSV export and business dropdown settings.
+- Storefront order list and order status updates; COD courier and settlement fields update the original order.
+- Collection creation and product assignment; media upload to the existing public product-images bucket.
+- Purchase posting RPC with weighted-average costing, stock movement, supplier payment and cash ledger entries.
+- Content-only CMS record editor foundation. Existing storefront sections still need their exact content keys mapped before edits can publish to the live storefront.
+- Returns, complete cash/COGS reports, manual order creation, product multi-image galleries and end-to-end storefront publishing are not yet complete. Do not use this as a live accounting system until those workflows and calculations are implemented and tested.
 
 ## Accounting safeguards
 Inventory purchases are inventory assets, not operating expenses. Pending COD is a receivable, not available cash. The existing storefront checkout currently decrements stock in `place_order()`; do not add a second stock deduction trigger until the checkout function is updated to post the same stock ledger transaction atomically.
