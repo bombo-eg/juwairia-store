@@ -14,7 +14,14 @@
     <h1>Welcome back.</h1><p>Sign in with your administrator account.</p>
     <label>Email<input id="login-email" type="email" autocomplete="username" required></label>
     <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
-    <button class="primary" type="submit">Sign in</button><div id="login-error" class="error"></div>
+    <button class="primary" type="submit">Sign in</button><button class="secondary" id="forgot-password" type="button">Forgot password?</button><div id="login-error" class="error"></div>
+  </form>
+  <form id="reset-screen" class="login-card hidden">
+    <div class="wordmark">JUWAIRIA</div><div class="eyebrow">ACCOUNT SECURITY</div>
+    <h1>Set a new password.</h1><p>Choose a new password for your administrator account.</p>
+    <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Confirm password<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="primary" type="submit">Save new password</button><div id="reset-error" class="error"></div>
   </form>
 </div>
 <div id="admin-app" class="app hidden">
