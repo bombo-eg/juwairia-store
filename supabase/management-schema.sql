@@ -193,3 +193,68 @@ grant usage,select on all sequences in schema public to authenticated;
 -- 3) Weighted-average cost = (old inventory value + purchase qty * purchase unit cost) / new stock qty.
 -- 4) Pending COD is a receivable, not available cash. Only settled collections enter available cash.
 -- 5) Inventory purchases are assets; COGS is recognized on sale, not as an operating expense.
+
+
+-- Inventory valuation and transactional purchase posting.
+alter table public.products add column if not exists avg_cost numeric(12,2) not null default 0 check(avg_cost>=0);
+alter table public.orders drop constraint if exists orders_status_check;
+alter table public.orders add constraint orders_status_check check(status in ('new','confirmed','preparing','shipped','delivered','cancelled','returned'));
+
+create or replace function public.post_business_purchase(
+ p_supplier_id bigint,
+ p_purchase_date date,
+ p_items jsonb,
+ p_paid numeric default 0,
+ p_payment_method text default null,
+ p_notes text default ''
+) returns bigint
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare
+ v_item jsonb;
+ v_product public.products%rowtype;
+ v_qty integer;
+ v_cost numeric(12,2);
+ v_total numeric(12,2):=0;
+ v_purchase_id bigint;
+ v_old_value numeric(14,2);
+ v_new_stock integer;
+begin
+ if not public.is_admin() then raise exception 'Administrator access required'; end if;
+ if not exists(select 1 from public.suppliers where id=p_supplier_id) then raise exception 'Choose a valid supplier'; end if;
+ if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 then raise exception 'At least one purchase item is required'; end if;
+ for v_item in select value from jsonb_array_elements(p_items) order by (value->>'product_id')::bigint loop
+  if coalesce(v_item->>'product_id','') !~ '^[0-9]+$' or coalesce(v_item->>'quantity','') !~ '^[0-9]+$' then raise exception 'Invalid purchase item'; end if;
+  v_qty:=(v_item->>'quantity')::integer; v_cost:=(v_item->>'unit_cost')::numeric;
+  if v_qty<1 or v_qty>100000 or v_cost<0 then raise exception 'Invalid quantity or unit cost'; end if;
+  select * into v_product from public.products where id=(v_item->>'product_id')::bigint for update;
+  if not found then raise exception 'Product not found'; end if;
+  v_total:=v_total+(v_qty*v_cost);
+ end loop;
+ if coalesce(p_paid,0)<0 or coalesce(p_paid,0)>v_total then raise exception 'Paid amount must be between zero and purchase total'; end if;
+ insert into public.purchases(supplier_id,purchase_date,total,paid,payment_method,payment_status,notes)
+ values(p_supplier_id,coalesce(p_purchase_date,current_date),v_total,coalesce(p_paid,0),p_payment_method,
+ case when coalesce(p_paid,0)=0 then 'Unpaid' when p_paid=v_total then 'Paid' else 'Partially Paid' end,left(coalesce(p_notes,''),1000))
+ returning id into v_purchase_id;
+ for v_item in select value from jsonb_array_elements(p_items) order by (value->>'product_id')::bigint loop
+  v_qty:=(v_item->>'quantity')::integer; v_cost:=(v_item->>'unit_cost')::numeric;
+  select * into v_product from public.products where id=(v_item->>'product_id')::bigint for update;
+  v_old_value:=v_product.stock*v_product.avg_cost;
+  v_new_stock:=v_product.stock+v_qty;
+  update public.products set stock=v_new_stock,avg_cost=case when v_new_stock=0 then 0 else round((v_old_value+v_qty*v_cost)/v_new_stock,2) end,updated_at=now() where id=v_product.id;
+  insert into public.purchase_items(purchase_id,product_id,quantity,unit_cost) values(v_purchase_id,v_product.id,v_qty,v_cost);
+  insert into public.stock_movements(product_id,movement_type,quantity_in,unit_cost,reference_table,reference_id,notes)
+  values(v_product.id,'purchase',v_qty,v_cost,'purchases',v_purchase_id::text,'Supplier purchase');
+ end loop;
+ if coalesce(p_paid,0)>0 then
+  insert into public.supplier_payments(supplier_id,purchase_id,payment_date,amount,payment_method,notes)
+  values(p_supplier_id,v_purchase_id,coalesce(p_purchase_date,current_date),p_paid,p_payment_method,'Purchase payment');
+  insert into public.cash_transactions(transaction_date,direction,source_type,source_id,amount,payment_method,notes)
+  values(coalesce(p_purchase_date,current_date),'out','purchase',v_purchase_id::text,p_paid,p_payment_method,'Supplier purchase payment');
+ end if;
+ return v_purchase_id;
+end;
+$$;
+revoke all on function public.post_business_purchase(bigint,date,jsonb,numeric,text,text) from public;
+grant execute on function public.post_business_purchase(bigint,date,jsonb,numeric,text,text) to authenticated;
