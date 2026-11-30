@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>JUWAIRIA</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Reem+Kufi:wght@500&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Noto+Sans+Egyptian+Hieroglyphs&family=Reem+Kufi:wght@500&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 :root{--w:#fff;--k:#171717;--c:#38251F;--g:#6f6f6f;--l:#e4e4e4;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -177,8 +177,6 @@ header .nav .links a[data-ar]:before{content:attr(data-ar);position:absolute;ins
 header .nav .links a[data-ar]:hover{color:transparent}header .nav .links a[data-ar]:hover:before{opacity:1}
 .hero p:after{content:"جواهر تفضل معاكي";display:block;margin-top:8px;font:500 17px/1.3 var(--kufi);color:var(--c)}
 footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:500 14px/1 var(--kufi);letter-spacing:0;text-transform:none;color:var(--c)}
-.quiz{position:relative}.quiz:before{content:"إنتي مين؟";position:absolute;left:clamp(18px,3vw,48px);top:70px;padding-right:18px;border-right:1px solid #333;writing-mode:vertical-rl;font:500 clamp(54px,7vw,100px)/1 var(--kufi);color:#232323;text-shadow:-1px -1px 0 #000,1px 1px 0 rgba(255,255,255,.07);pointer-events:none}
-@media(max-width:1100px){.quiz:before{display:none}}
 /* canon, senet, scroll, obelisk, relief */
 .card .im:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 3px 3px 9px rgba(0,0,0,.22),inset -2px -2px 5px rgba(255,255,255,.75)}
 .card .im:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s var(--ease);mix-blend-mode:difference;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:calc(100%/9) calc(100%/11.25)}
@@ -230,6 +228,43 @@ footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:
 .vbar{display:none}.lk,.lr,.lr span{min-width:0}@media(max-width:600px){.lr{grid-template-columns:auto 44px minmax(0,1fr) auto;gap:10px;padding:12px 12px}.lr:first-child{grid-template-columns:44px minmax(0,1fr) auto}.lr .ph{width:44px}.lr span{font-size:17px}.lr b{font-size:12px;letter-spacing:.04em}.lt{padding:14px 12px;gap:12px}.lt .btn{width:100%}}
 @media(max-width:900px){#v-prod:not([hidden]) .vbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--k);padding:12px 18px;justify-content:space-between;align-items:center;font:400 14px/1.3 var(--sans)}body:has(#v-prod:not([hidden])) .chat{bottom:88px}}
 .cont{display:grid;grid-template-columns:repeat(2,1fr)}.cont a{border:1px solid var(--c);margin:0 -1px -1px 0;padding:38px 26px;display:flex;justify-content:space-between;align-items:center;font:500 clamp(20px,3vw,34px) var(--serif);letter-spacing:.06em;text-transform:uppercase;transition:background-color .4s,color .4s}.cont a:hover{background:var(--c);color:#fff}.cont .arn{color:inherit;font-size:20px}
+.view{overflow-x:clip}
+/* tomb torch + temple gate */
+#gate{position:fixed;inset:0;z-index:98;pointer-events:none;display:flex}
+#gate i{flex:1;position:relative;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(0,0,0,.18)),#38251F;transition:transform .5s cubic-bezier(.7,0,.3,1);transform:translateX(-101%)}
+#gate i:last-child{transform:translateX(101%);background:linear-gradient(270deg,rgba(255,255,255,.04),rgba(0,0,0,.18)),#38251F}
+#gate.shut i,#gate.shut i:last-child{transform:none}
+#gate i:first-child:after,#gate i:last-child:before{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.4)}#gate i:first-child:after{right:0}#gate i:last-child:before{left:0}
+#gate:after{content:"JUWAIRIA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 clamp(22px,4vw,40px) var(--serif);letter-spacing:.34em;color:#fff;opacity:0;transition:opacity .3s .25s;padding-left:.34em}#gate.shut:after{opacity:1}
+/* ideas: weighing, dawn, engraver */
+.engv{margin:26px 0 0}.engv input{width:100%;height:48px;padding:0 16px;border:1px solid var(--k);font:400 20px var(--serif);letter-spacing:.1em;text-transform:uppercase;border-radius:0}
+.car{position:relative;margin:18px auto 0;width:min(300px,100%);min-height:150px;padding:24px 34px 24px 22px;background:linear-gradient(145deg,#4a342d,#38251F 60%,#2a1b16);border-radius:999px/50%;box-shadow:0 16px 26px rgba(0,0,0,.22),inset 0 2px 2px rgba(255,255,255,.15),inset 0 -3px 6px rgba(0,0,0,.4);display:grid;place-items:center;text-align:center;color:#f3e7da}
+.car:after{content:"";position:absolute;right:26px;top:22%;bottom:22%;width:2px;background:rgba(255,255,255,.35)}
+.gl{font:400 clamp(26px,6vw,38px)/1.15 "Segoe UI Historic","Noto Sans Egyptian Hieroglyphs",serif;letter-spacing:.06em;word-break:break-all;text-shadow:-1px -1px 0 rgba(0,0,0,.5),1px 1px 0 rgba(255,255,255,.18)}
+.car .lt{font:500 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin-top:10px;opacity:.7}
+/* fixes */
+@keyframes swing{0%{transform:rotate(0)}20%{transform:rotate(-16deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+header #bb.wt svg{transform-origin:50% 12%;animation:swing 1.15s cubic-bezier(.3,1.4,.5,1)}
+
+.sum .card .ph{aspect-ratio:auto}
+
+[hidden]{display:none!important}
+/* luxury footer */
+footer.ft{background:#171717;color:#fff;border:0;padding:clamp(64px,8vw,104px) clamp(18px,4vw,56px) 26px}
+.ft-top{text-align:center;max-width:1400px;margin:0 auto 60px}
+.ft-mark{font:500 clamp(30px,6vw,62px)/1 var(--serif);letter-spacing:.3em;padding-left:.3em;margin:0}
+.ft-ar{font:500 22px/1 var(--kufi,"Reem Kufi",Tahoma,sans-serif);letter-spacing:0;margin-top:16px;color:rgba(255,255,255,.7)}
+.ft-top p{font:italic 400 20px/1.4 var(--serif);color:rgba(255,255,255,.72);margin:14px 0 0}
+.ft-cols{max-width:1400px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;padding:50px 0;border-top:1px solid rgba(255,255,255,.16)}
+.ft h4{font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;margin:0 0 22px;color:#fff}
+.ft h4 span{display:block;font:500 14px/1 var(--kufi,"Reem Kufi",Tahoma,sans-serif);letter-spacing:0;text-transform:none;color:rgba(255,255,255,.55);margin-top:9px}
+.ft-cols a{display:block;padding:6px 0;font-size:14px;color:rgba(255,255,255,.72);transition:color .3s,padding-left .3s}.ft-cols a:hover{color:#fff;padding-left:6px}
+.ft-pay{max-width:1400px;margin:auto;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;padding:26px 0;border-top:1px solid rgba(255,255,255,.16);font:300 13px var(--sans);color:rgba(255,255,255,.65)}
+.ft-pay b{font:400 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.35);padding:10px 16px}
+.ft-base{max-width:1400px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:22px;border-top:1px solid rgba(255,255,255,.16);font:300 12px var(--sans);letter-spacing:.06em;color:rgba(255,255,255,.55)}
+.ft-base button{font:400 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8);transition:color .3s}.ft-base button:hover{color:#fff}
+@media(max-width:800px){.ft-cols{grid-template-columns:1fr 1fr;gap:34px 24px}.ft-base{justify-content:center;text-align:center}}
+.launch{box-shadow:0 8px 24px #0003,0 0 0 1px rgba(255,255,255,.4)}footer.ft{padding-bottom:88px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script></head><body>
 <div class="bar">Free delivery in Cairo and Giza on orders over EGP 1,500</div>
 <header id="hd"><div class="nav"><a class="logo" href="#top">JUWAIRIA</a>
@@ -248,22 +283,30 @@ footer b[data-ar]:after{content:attr(data-ar);display:block;margin-top:8px;font:
 <div class="side"><div class="knob" id="k1" title="Channel"></div><div class="knob" id="k2" title="Volume"></div><div class="grille"></div><button class="pwr" id="pwr" aria-label="Power"><span class="led"></span></button></div></div>
 <div class="hand"><span class="a">Go on, press it.</span><span class="b">We fixed it 47 times. Please don’t break it again.</span><button class="rep" id="rep">Watch again</button></div></div></section>
 <section class="sum" id="summer"><div class="in"><div class="two"><div><h2>Summer 26’</h2><p style="max-width:420px;margin:20px 0 28px">Sun on skin, salt in the air. Light chains, bright small pieces, made to be worn with nothing else.</p><button class="btn" data-f="Bracelets" data-go>Shop Summer</button></div><div class="ph"><span>Summer campaign media · assets/images/summer.jpg</span></div></div><div class="grid" id="g-sum" style="margin-top:48px"></div></div></section>
-<section class="sec" id="edit"><div class="head"><h2>Stories</h2></div><div class="wide"><div class="ph"><span>Editorial film · assets/video/editorial.mp4 (16:9)</span></div></div><div class="two" style="margin-top:48px"><div class="ph" style="aspect-ratio:3/2"><span>Editorial image · assets/images/edit-1.jpg</span></div><div><h3 style="font-size:34px">Hands that know the work</h3><p>A morning with the artisans of Khan el-Khalili, where every setting is still done by eye.</p></div></div></section>
-<section class="sec two" id="story"><div><h2>Our story</h2><p style="max-width:440px;margin-top:20px">JUWAIRIA began with a grandmother’s drawer in Cairo: small pieces, worn daily, never forgotten. We design in that spirit. Egyptian symbols, drawn with a modern hand, made to be lived in.</p></div><div class="ph"><span>Brand portrait · assets/images/story.jpg</span></div></section>
 <section class="sec" id="social"><div class="head"><h2>@juwairia</h2><a class="btn" href="https://instagram.com" target="_blank" rel="noopener">Follow on Instagram</a></div><div class="soc" id="soc"></div></section>
 <section class="sec"><div class="rev"><div><q>It looks expensive and feels like mine. I haven’t taken it off since it arrived.</q>Nour, Cairo</div><div><q>The packaging alone made my sister cry. The earrings are delicate and sturdy.</q>Hala, Alexandria</div><div><q>Finally, jewelry that feels Egyptian without looking like a souvenir.</q>Salma, Mansoura</div></div></section>
 <section class="sec news"><h2>Stay close</h2><p>New pieces and private previews, once a month.</p><form id="nf"><input type="email" required placeholder="Email address · البريد الإلكتروني" aria-label="Email"><button class="btn dk">Subscribe</button></form></section>
 </main>
+<section class="sec two" id="story" hidden><div><h2>Our story</h2><p style="max-width:440px;margin-top:20px">JUWAIRIA began with a grandmother’s drawer in Cairo: small pieces, worn daily, never forgotten. We design in that spirit. Egyptian symbols, drawn with a modern hand, made to be lived in.</p></div><div class="ph"><span>Brand portrait · assets/images/story.jpg</span></div></section>
+<section class="sec" id="edit" hidden><div class="head"><h2>Stories</h2></div><div class="wide"><div class="ph"><span>Editorial film · assets/video/editorial.mp4 (16:9)</span></div></div><div class="two" style="margin-top:48px"><div class="ph" style="aspect-ratio:3/2"><span>Editorial image · assets/images/edit-1.jpg</span></div><div><h3 style="font-size:34px">Hands that know the work</h3><p>A morning with the artisans of Khan el-Khalili, where every setting is still done by eye.</p></div></div></section>
 <section class="view" id="v-cat" hidden></section><section class="view" id="v-prod" hidden></section>
 <section class="sec" id="shop" style="padding-top:0"><div class="head"><h2>Shop all</h2><div class="filters"><span id="fc"></span><select id="so" aria-label="Sort"><option value="">Featured</option><option value="a">Price, low to high</option><option value="d">Price, high to low</option></select></div></div><div class="grid" id="g-all"></div></section>
-<footer><div class="c"><div><div class="logo" style="font-size:22px">JUWAIRIA</div><div class="arw">جويرية</div></div><div><b>Customer care</b><a href="#">Contact us</a><a href="#">Shipping information</a><a href="#">Returns &amp; exchanges</a><a href="#">FAQs</a></div><div><b>Legal</b><a href="#">Privacy policy</a><a href="#">Terms &amp; conditions</a></div><div><b>Follow</b><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a></div></div></footer>
+<footer class="ft"><div class="ft-top"><div class="ft-mark">JUWAIRIA</div><div class="ft-ar">جويرية</div><p>Egyptian soul, made for now.</p></div>
+<div class="ft-cols">
+<div><h4>The House<span>البيت</span></h4><a href="#shop">Shop</a><a href="#cats">Collections</a><a href="#new">New Arrivals</a><a href="#summer">Summer</a><a href="#story">Our Story</a></div>
+<div><h4>Customer care<span>خدمة العملاء</span></h4><a href="#">Contact us</a><a href="#">Shipping information</a><a href="#">Returns &amp; exchanges</a><a href="#">FAQs</a></div>
+<div><h4>Legal<span>السياسات</span></h4><a href="#">Privacy policy</a><a href="#">Terms &amp; conditions</a></div>
+<div><h4>Follow<span>تابعينا</span></h4><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a></div>
+</div>
+<div class="ft-pay"><span>Pay with</span><b>Cash on Delivery</b><b>InstaPay</b></div>
+<div class="ft-base"><span>© 2026 JUWAIRIA. All rights reserved.</span><span>Cairo, Egypt</span><button type="button" onclick="scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button></div></footer>
 
 <div class="dim" id="dim"></div>
 <aside class="drawer" id="dr" aria-label="Panel"><div style="display:flex;justify-content:space-between;font:400 28px var(--serif)"><span id="dt">Bag</span><button id="dx">Close</button></div><div class="body" id="db"></div><div id="df"></div></aside>
 <div class="modal" id="qv"><div class="mb" id="qb"></div></div>
 <div class="chat"><button class="launch" id="cl">Ask JUWAIRIA</button></div>
 <div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA <small class="arn">اسألي جويرية</small></span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
-<div class="toast" id="ts"></div><div id="obe" aria-hidden="true"><i></i></div>
+<div class="toast" id="ts"></div><div id="obe" aria-hidden="true"><i></i></div><div id="gate" aria-hidden="true"><i></i><i></i></div>
 <script>
 let P=[
 {id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"18k gold-plated sterling silver, 42 cm",t:"M",s:1,b:1},
