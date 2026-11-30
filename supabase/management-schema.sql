@@ -312,3 +312,54 @@ end;
 $$;
 revoke all on function public.post_stock_adjustment(bigint,date,text,integer,text,text) from public;
 grant execute on function public.post_stock_adjustment(bigint,date,text,integer,text,text) to authenticated;
+
+
+-- Atomic order return: validates unreturned quantity, updates stock and cash ledgers.
+create or replace function public.post_business_return(
+ p_order_id uuid,
+ p_order_item_id bigint,
+ p_return_date date,
+ p_quantity integer,
+ p_refund_amount numeric,
+ p_refund_status text,
+ p_restocked boolean,
+ p_reason text default '',
+ p_notes text default ''
+) returns bigint
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare
+ v_item public.order_items%rowtype;
+ v_return_id bigint;
+ v_order public.orders%rowtype;
+begin
+ if not public.is_admin() then raise exception 'Administrator access required'; end if;
+ if p_quantity is null or p_quantity<1 or p_quantity>100000 then raise exception 'Invalid return quantity'; end if;
+ if coalesce(p_refund_amount,0)<0 then raise exception 'Refund amount cannot be negative'; end if;
+ if p_refund_status not in ('Pending','Refunded','Rejected') then raise exception 'Invalid refund status'; end if;
+ select * into v_item from public.order_items where id=p_order_item_id and order_id=p_order_id for update;
+ if not found then raise exception 'Order item not found'; end if;
+ if v_item.product_id is null then raise exception 'The original product no longer exists; cannot safely restock'; end if;
+ if p_quantity>(v_item.quantity-coalesce(v_item.returned_quantity,0)) then raise exception 'Return quantity exceeds the unreturned quantity'; end if;
+ select * into v_order from public.orders where id=p_order_id;
+ if not found then raise exception 'Order not found'; end if;
+ insert into public.returns(order_id,order_item_id,product_id,return_date,quantity,reason,refund_amount,restocked,refund_status,notes)
+ values(p_order_id,p_order_item_id,v_item.product_id,coalesce(p_return_date,current_date),p_quantity,left(coalesce(p_reason,''),300),coalesce(p_refund_amount,0),coalesce(p_restocked,false),p_refund_status,left(coalesce(p_notes,''),1000))
+ returning id into v_return_id;
+ update public.order_items set returned_quantity=coalesce(returned_quantity,0)+p_quantity where id=p_order_item_id;
+ if coalesce(p_restocked,false) then
+  update public.products set stock=stock+p_quantity,updated_at=now() where id=v_item.product_id;
+  insert into public.stock_movements(product_id,movement_type,quantity_in,unit_cost,reference_table,reference_id,notes)
+  select v_item.product_id,'return',p_quantity,coalesce(avg_cost,0),'returns',v_return_id::text,'Restocked customer return'
+  from public.products where id=v_item.product_id;
+ end if;
+ if p_refund_status='Refunded' and coalesce(p_refund_amount,0)>0 then
+  insert into public.cash_transactions(transaction_date,direction,source_type,source_id,amount,payment_method,notes)
+  values(coalesce(p_return_date,current_date),'out','return',v_return_id::text,p_refund_amount,v_order.payment_method,'Customer refund');
+ end if;
+ return v_return_id;
+end;
+$$;
+revoke all on function public.post_business_return(uuid,bigint,date,integer,numeric,text,boolean,text,text) from public;
+grant execute on function public.post_business_return(uuid,bigint,date,integer,numeric,text,boolean,text,text) to authenticated;
