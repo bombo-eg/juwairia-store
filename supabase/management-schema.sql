@@ -159,7 +159,8 @@ create table if not exists public.cms_seo (
  share_image_url text, updated_at timestamptz not null default now()
 );
 
--- Default dropdown values. Safe to re-run.
+-- Default dropdown values. Safe to re-run. Retire the old category vocabulary.
+update public.business_settings set active=false where group_name='Categories' and value in ('Chain','Ring','Bracelet','Gift','Other');
 insert into public.business_settings(group_name,value,sort_order) values
 ('Categories','Necklaces',1),('Categories','Earrings',2),('Categories','Rings',3),('Categories','Bracelets',4),('Categories','Sets',5),
 ('Payment Methods','Cash',1),('Payment Methods','COD',2),('Payment Methods','InstaPay',3),('Payment Methods','Bank Transfer',4),('Payment Methods','E-Wallet',5),('Payment Methods','Other',6),
