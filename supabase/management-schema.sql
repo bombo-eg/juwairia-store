@@ -161,7 +161,7 @@ create table if not exists public.cms_seo (
 
 -- Default dropdown values. Safe to re-run.
 insert into public.business_settings(group_name,value,sort_order) values
-('Categories','Chain',1),('Categories','Ring',2),('Categories','Bracelet',3),('Categories','Earrings',4),('Categories','Gift',5),('Categories','Other',6),
+('Categories','Necklaces',1),('Categories','Earrings',2),('Categories','Rings',3),('Categories','Bracelets',4),('Categories','Sets',5),
 ('Payment Methods','Cash',1),('Payment Methods','COD',2),('Payment Methods','InstaPay',3),('Payment Methods','Bank Transfer',4),('Payment Methods','E-Wallet',5),('Payment Methods','Other',6),
 ('Order Statuses','New',1),('Order Statuses','Confirmed',2),('Order Statuses','Preparing',3),('Order Statuses','Shipped',4),('Order Statuses','Delivered',5),('Order Statuses','Cancelled',6),('Order Statuses','Returned',7),
 ('Expense Categories','Advertising',1),('Expense Categories','Packaging',2),('Expense Categories','Gifts',3),('Expense Categories','Shipping',4),('Expense Categories','Salaries',5),('Expense Categories','Transportation',6),('Expense Categories','Other',7),
