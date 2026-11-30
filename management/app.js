@@ -144,6 +144,7 @@ f.onsubmit=async e=>{e.preventDefault();try{const {data,error}=await db.rpc('pla
 function orderForm(o,mode){const statuses=['new','confirmed','preparing','shipped','delivered','cancelled'];$('#modal-root').innerHTML='<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Update order #'+esc(o.order_number)+'</h2><button class="secondary" id="close-modal">Close</button></div><form id="order-form"><div class="form-grid"><label class="field-label">Order status<select class="control" name="status">'+statuses.map(s=>'<option '+(o.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label><label class="field-label">Shipping company<input class="control" name="shipping_company" value="'+esc(o.shipping_company||'')+'"></label><label class="field-label">Amount collected (EGP)<input class="control" type="number" min="0" step=".01" name="amount_collected" value="'+(o.amount_collected||0)+'"></label><label class="field-label">Settlement status<select class="control" name="settlement_status">'+['Pending','Collected','Partially Collected','Failed','Returned'].map(s=>'<option '+((o.settlement_status||'Pending')===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label><label class="field-label">Settlement date<input class="control" type="date" name="settlement_date" value="'+esc(o.settlement_date||'')+'"></label></div><div class="help">COD settlement updates the original order. Only settled amounts should count as available cash in financial reports.</div><div class="modal-actions"><button type="button" class="secondary" id="cancel-modal">Cancel</button><button class="primary">Save changes</button></div></form></div></div>';const close=()=>$('#modal-root').innerHTML='';$('#close-modal').onclick=close;$('#cancel-modal').onclick=close;$('#order-form').onsubmit=async e=>{e.preventDefault();const f=e.target,p={status:f.status.value,shipping_company:f.shipping_company.value,amount_collected:Number(f.amount_collected.value)||0,settlement_status:f.settlement_status.value,settlement_date:f.settlement_date.value||null};try{const {error}=await db.from('orders').update(p).eq('id',o.id);if(error)throw error;close();toast('Order updated');await ordersView(mode)}catch(err){showError(err)}}}
 async function count(table){const {count,error}=await db.from(table).select('*',{count:'exact',head:true});if(error)throw error;return count||0}
 let dashboardPeriod='all',dashboardRefreshTimer=null;
+async function dashboardRows(table,columns,pageSize=1000){const rows=[];for(let offset=0;;offset+=pageSize){const {data,error}=await db.from(table).select(columns).range(offset,offset+pageSize-1);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<pageSize)break}return rows}
 function dashboardRange(period){
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);
  if(period==='week'){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day)}
@@ -156,17 +157,15 @@ function inDashboardRange(value,range){
  if(!range)return true;if(!value)return false;const d=new Date(value);return d>=range.start&&d<range.end;
 }
 async function dashboard(){
- const [or,ir,er,pr,cr,capr,rr]=await Promise.all([
-  db.from('orders').select('id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount').order('created_at',{ascending:false}).limit(5000),
-  db.from('order_items').select('order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total').limit(10000),
-  db.from('business_expenses').select('amount,expense_date,payment_status').limit(5000),
-  db.from('products').select('id,stock,avg_cost').limit(5000),
-  db.from('cash_transactions').select('transaction_date,direction,amount').limit(10000),
-  db.from('capital_transactions').select('transaction_date,type,amount').limit(5000),
-  db.from('returns').select('order_id,quantity,refund_amount,refund_status,return_date').limit(5000)
+ const [orders,items,expenses,products,cash,capital,returns]=await Promise.all([
+  dashboardRows('orders','id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount'),
+  dashboardRows('order_items','order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total'),
+  dashboardRows('business_expenses','amount,expense_date,payment_status'),
+  dashboardRows('products','id,stock,avg_cost'),
+  dashboardRows('cash_transactions','transaction_date,direction,amount'),
+  dashboardRows('capital_transactions','transaction_date,type,amount'),
+  dashboardRows('returns','order_id,quantity,refund_amount,refund_status,return_date')
  ]);
- for(const r of [or,ir,er,pr,cr,capr,rr])if(r.error)throw r.error;
- const orders=or.data||[],items=ir.data||[],expenses=er.data||[],products=pr.data||[],cash=cr.data||[],capital=capr.data||[],returns=rr.data||[];
  const range=dashboardRange(dashboardPeriod),filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
  const validOrders=filteredOrders.filter(o=>o.status!=='cancelled');
  const sales=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
@@ -211,7 +210,7 @@ async function dashboard(){
  '<div class="backup-panel"><div><strong>Business backup</strong><p>Backup Now downloads a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
  '<p class="dash-updated">Dashboard refreshes automatically every 30 seconds while this page is open.</p>';
  document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{dashboardPeriod=b.dataset.period;dashboard()});
- $('#backup-now').onclick=()=>{const snapshot={created_at:new Date().toISOString(),period:dashboardPeriod,orders,order_items:items,expenses,products,cash_transactions:cash,capital_transactions:capital,returns};const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')};
+ $('#backup-now').onclick=async()=>{const tables=['products','orders','order_items','suppliers','purchases','purchase_items','supplier_payments','business_expenses','stock_movements','returns','stock_adjustments','capital_transactions','cash_transactions','business_settings','collections','collection_products','cms_content','cms_navigation','cms_media','discount_codes','product_reviews','cms_seo'];const snapshot={created_at:new Date().toISOString(),format:'JUWAIRIA business data backup',tables:{}};const btn=$('#backup-now');btn.disabled=true;btn.textContent='Preparing backup…';try{for(const table of tables)snapshot.tables[table]=await dashboardRows(table,'*');const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')}catch(err){showError(err)}finally{btn.disabled=false;btn.textContent='⇩ Backup Now'}};
  if(dashboardRefreshTimer)clearInterval(dashboardRefreshTimer);
  dashboardRefreshTimer=setInterval(()=>{if(current==='dashboard')dashboard().catch(showError)},30000);
 }
