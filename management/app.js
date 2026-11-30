@@ -143,29 +143,76 @@ f.onsubmit=async e=>{e.preventDefault();try{const {data,error}=await db.rpc('pla
 }
 function orderForm(o,mode){const statuses=['new','confirmed','preparing','shipped','delivered','cancelled'];$('#modal-root').innerHTML='<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Update order #'+esc(o.order_number)+'</h2><button class="secondary" id="close-modal">Close</button></div><form id="order-form"><div class="form-grid"><label class="field-label">Order status<select class="control" name="status">'+statuses.map(s=>'<option '+(o.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label><label class="field-label">Shipping company<input class="control" name="shipping_company" value="'+esc(o.shipping_company||'')+'"></label><label class="field-label">Amount collected (EGP)<input class="control" type="number" min="0" step=".01" name="amount_collected" value="'+(o.amount_collected||0)+'"></label><label class="field-label">Settlement status<select class="control" name="settlement_status">'+['Pending','Collected','Partially Collected','Failed','Returned'].map(s=>'<option '+((o.settlement_status||'Pending')===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label><label class="field-label">Settlement date<input class="control" type="date" name="settlement_date" value="'+esc(o.settlement_date||'')+'"></label></div><div class="help">COD settlement updates the original order. Only settled amounts should count as available cash in financial reports.</div><div class="modal-actions"><button type="button" class="secondary" id="cancel-modal">Cancel</button><button class="primary">Save changes</button></div></form></div></div>';const close=()=>$('#modal-root').innerHTML='';$('#close-modal').onclick=close;$('#cancel-modal').onclick=close;$('#order-form').onsubmit=async e=>{e.preventDefault();const f=e.target,p={status:f.status.value,shipping_company:f.shipping_company.value,amount_collected:Number(f.amount_collected.value)||0,settlement_status:f.settlement_status.value,settlement_date:f.settlement_date.value||null};try{const {error}=await db.from('orders').update(p).eq('id',o.id);if(error)throw error;close();toast('Order updated');await ordersView(mode)}catch(err){showError(err)}}}
 async function count(table){const {count,error}=await db.from(table).select('*',{count:'exact',head:true});if(error)throw error;return count||0}
+let dashboardPeriod='all',dashboardRefreshTimer=null;
+function dashboardRange(period){
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);
+ if(period==='week'){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day)}
+ else if(period==='month')start.setDate(1);
+ else if(period==='year')start.setMonth(0,1);
+ else if(period==='all')return null;
+ end.setDate(end.getDate()+1);return {start,end};
+}
+function inDashboardRange(value,range){
+ if(!range)return true;if(!value)return false;const d=new Date(value);return d>=range.start&&d<range.end;
+}
 async function dashboard(){
-const [products,orders,expenses,stock,capital]=await Promise.all([
-db.from('products').select('id',{count:'exact',head:true}),
-db.from('orders').select('id,total,status',{count:'exact'}),
-db.from('business_expenses').select('amount'),
-db.from('products').select('stock,avg_cost'),
-db.from('capital_transactions').select('amount,type')
-]);
-for(const r of [products,orders,expenses,stock,capital])if(r.error)throw r.error;
-const validOrders=(orders.data||[]).filter(x=>x.status!=='cancelled');
-const revenue=validOrders.reduce((s,x)=>s+(Number(x.total)||0),0);
-const expenseTotal=(expenses.data||[]).reduce((s,x)=>s+(Number(x.amount)||0),0);
-const inventory=(stock.data||[]).reduce((s,x)=>s+((Number(x.stock)||0)*(Number(x.avg_cost)||0)),0);
-const invested=(capital.data||[]).reduce((s,x)=>s+(String(x.type).toLowerCase().includes('withdraw')?-1:1)*(Number(x.amount)||0),0);
-const stats=[
-['Total products',products.count??0,'Active catalog records'],
-['Total orders',orders.count??(orders.data||[]).length,'All recorded orders'],
-['Sales revenue',money(revenue),'Excluding cancelled orders'],
-['Business expenses',money(expenseTotal),'Recorded expenses'],
-['Inventory value',money(inventory),'Based on average purchase cost'],
-['Net owner capital',money(invested),'Contributions less withdrawals']
-];
-$('#view').innerHTML='<div class="dashboard-intro"><div class="eyebrow">BUSINESS AT A GLANCE</div><h2>Juwairia overview</h2><p>Key numbers from your business records.</p></div><div class="stats dashboard-stats">'+stats.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></article>').join('')+'</div>';
+ const [or,ir,er,pr,cr,capr,rr]=await Promise.all([
+  db.from('orders').select('id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount').order('created_at',{ascending:false}).limit(5000),
+  db.from('order_items').select('order_id,quantity,unit_price,unit_cost,returned_quantity,line_total').limit(10000),
+  db.from('business_expenses').select('amount,expense_date,payment_status').limit(5000),
+  db.from('products').select('id,stock,avg_cost').limit(5000),
+  db.from('cash_transactions').select('transaction_date,direction,amount').limit(10000),
+  db.from('capital_transactions').select('transaction_date,type,amount').limit(5000),
+  db.from('returns').select('order_id,quantity,refund_amount,refund_status,return_date').limit(5000)
+ ]);
+ for(const r of [or,ir,er,pr,cr,capr,rr])if(r.error)throw r.error;
+ const orders=or.data||[],items=ir.data||[],expenses=er.data||[],products=pr.data||[],cash=cr.data||[],capital=capr.data||[],returns=rr.data||[];
+ const range=dashboardRange(dashboardPeriod),filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
+ const orderIds=new Set(filteredOrders.map(o=>o.id)),validOrders=filteredOrders.filter(o=>o.status!=='cancelled');
+ const sales=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
+ const productCosts=new Map(products.map(p=>[p.id,Number(p.avg_cost)||0]));
+ const orderItems=items.filter(i=>orderIds.has(i.order_id));
+ const cogs=orderItems.reduce((s,i)=>{const qty=Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0));return s+qty*(i.unit_cost==null?(productCosts.get(i.product_id)||0):(Number(i.unit_cost)||0))},0);
+ const gross=sales-cogs;
+ const expenseTotal=expenses.filter(e=>inDashboardRange(e.expense_date,range)).reduce((s,e)=>s+(Number(e.amount)||0),0);
+ const net=gross-expenseTotal;
+ const inventory=products.reduce((s,p)=>s+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
+ const availableCash=cash.filter(x=>inDashboardRange(x.transaction_date,range)).reduce((s,x)=>s+(x.direction==='in'?1:-1)*(Number(x.amount)||0),0);
+ const pendingCOD=filteredOrders.filter(o=>String(o.payment_method||'').toLowerCase()==='cod'&&o.settlement_status!=='Collected'&&o.status!=='cancelled').reduce((s,o)=>s+Math.max(0,(Number(o.total)||0)-(Number(o.amount_collected)||0)),0);
+ const ownerCapital=capital.filter(x=>inDashboardRange(x.transaction_date,range)).reduce((s,x)=>s+(String(x.type).toLowerCase().includes('withdraw')?-1:1)*(Number(x.amount)||0),0);
+ const delivered=filteredOrders.filter(o=>o.status==='delivered').length;
+ const cancelled=filteredOrders.filter(o=>o.status==='cancelled').length;
+ const pending=filteredOrders.filter(o=>['new','confirmed','preparing','shipped'].includes(o.status)).length;
+ const units=orderItems.filter(i=>!filteredOrders.find(o=>o.id===i.order_id||o.status==='cancelled')).reduce((s,i)=>s+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0)),0);
+ const avg=validOrders.length?sales/validOrders.length:0;
+ const fmt=n=>money(n);
+ const stats=[
+  ['Total Sales',fmt(sales),'Non-cancelled orders'],
+  ['Gross Profit',fmt(gross),'Sales less estimated cost of goods'],
+  ['Total Expenses',fmt(expenseTotal),'Recorded business expenses'],
+  ['Net Profit',fmt(net),'Gross profit less expenses'],
+  ['Inventory Value',fmt(inventory),'Current stock at weighted average cost'],
+  ['Available Cash',fmt(availableCash),'From the cash transaction ledger'],
+  ['Pending COD',fmt(pendingCOD),'Unsettled COD balance'],
+  ['Owner Capital',fmt(ownerCapital),'Contributions less withdrawals'],
+  ['Total Orders',filteredOrders.length,'All order statuses'],
+  ['Delivered',delivered,'Delivered orders'],
+  ['Pending',pending,'New, confirmed, preparing or shipped'],
+  ['Cancelled',cancelled,'Cancelled orders'],
+  ['Units Sold',units,'Net units after recorded returns'],
+  ['Avg Order Value',fmt(avg),'Sales divided by non-cancelled orders']
+ ];
+ const periods=[['today','Today'],['week','This Week'],['month','This Month'],['year','This Year'],['all','All Time']];
+ $('#view').innerHTML='<div class="dashboard-intro"><div class="eyebrow">LIVE BUSINESS SNAPSHOT</div><h2>Dashboard</h2><p>Live snapshot — updates automatically as you enter data.</p></div>'+
+ '<div class="dash-share"><div><strong>Share with your partner</strong><p>On their phone or laptop, while connected to the same Wi-Fi network.</p></div><a href="http://192.168.1.41:5000" target="_blank" rel="noopener">http://192.168.1.41:5000</a></div>'+
+ '<div class="period-tabs">'+periods.map(([v,l])=>'<button class="'+(dashboardPeriod===v?'active':'')+'" data-period="'+v+'">'+l+'</button>').join('')+'</div>'+
+ '<div class="stats dashboard-stats">'+stats.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></article>').join('')+'</div>'+
+ '<div class="backup-panel"><div><strong>Automatic backups</strong><p>Backup Now downloads a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
+ '<p class="dash-updated">Snapshot refreshes automatically every 30 seconds while this page is open.</p>';
+ document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{dashboardPeriod=b.dataset.period;dashboard()});
+ $('#backup-now').onclick=()=>{const snapshot={created_at:new Date().toISOString(),period:dashboardPeriod,orders,order_items:items,expenses,products,cash_transactions:cash,capital_transactions:capital,returns};const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')};
+ if(dashboardRefreshTimer)clearInterval(dashboardRefreshTimer);
+ dashboardRefreshTimer=setInterval(()=>{if(current==='dashboard')dashboard().catch(showError)},30000);
 }
 function card(m){return '<article class="module-card"><h3>'+m[1]+'</h3><p>'+m[2]+'</p><button class="secondary" data-open="'+m[0]+'">Open section →</button></article>'}
 async function renderCrud(key){const s=schemas[key];let query=db.from(s.table).select('*').limit(500);if(s.orderBy)query=query.order(s.orderBy,{ascending:s.ascending!==false});const {data,error}=await query;if(error)throw error;cache[key]=data||[];const cols=s.fields.slice(0,5);$('#view').innerHTML='<div class="section-head"><div><h2>'+s.title+'</h2><div class="muted">Manage records and keep your business data up to date.</div></div><button class="primary" id="add-record">＋ Add '+s.title.replace(/s$/,'')+'</button></div><div class="toolbar"><input id="table-search" class="control" placeholder="Search records…"><button id="export-table" class="secondary">Export CSV</button></div><div class="table-wrap"><table><thead><tr>'+cols.map(f=>'<th>'+f[1]+'</th>').join('')+'<th>Actions</th></tr></thead><tbody>'+((data||[]).map(row=>'<tr>'+cols.map(f=>'<td>'+esc(row[f[0]]??'—')+'</td>').join('')+'<td><div class="actions"><button data-edit="'+row.id+'">Edit</button></div></td></tr>').join('')||'<tr><td colspan="'+(cols.length+1)+'" class="empty">No records yet.</td></tr>')+'</tbody></table></div>';$('#add-record').onclick=()=>openForm(key);$('#table-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')};$('#export-table').onclick=()=>csv(s.table,data||[]);document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(key,(data||[]).find(r=>String(r.id)===b.dataset.edit)))}
