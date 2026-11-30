@@ -158,7 +158,7 @@ function inDashboardRange(value,range){
 async function dashboard(){
  const [or,ir,er,pr,cr,capr,rr]=await Promise.all([
   db.from('orders').select('id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount').order('created_at',{ascending:false}).limit(5000),
-  db.from('order_items').select('order_id,quantity,unit_price,unit_cost,returned_quantity,line_total').limit(10000),
+  db.from('order_items').select('order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total').limit(10000),
   db.from('business_expenses').select('amount,expense_date,payment_status').limit(5000),
   db.from('products').select('id,stock,avg_cost').limit(5000),
   db.from('cash_transactions').select('transaction_date,direction,amount').limit(10000),
@@ -168,10 +168,11 @@ async function dashboard(){
  for(const r of [or,ir,er,pr,cr,capr,rr])if(r.error)throw r.error;
  const orders=or.data||[],items=ir.data||[],expenses=er.data||[],products=pr.data||[],cash=cr.data||[],capital=capr.data||[],returns=rr.data||[];
  const range=dashboardRange(dashboardPeriod),filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
- const orderIds=new Set(filteredOrders.map(o=>o.id)),validOrders=filteredOrders.filter(o=>o.status!=='cancelled');
+ const validOrders=filteredOrders.filter(o=>o.status!=='cancelled');
  const sales=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
  const productCosts=new Map(products.map(p=>[p.id,Number(p.avg_cost)||0]));
- const orderItems=items.filter(i=>orderIds.has(i.order_id));
+ const validOrderIds=new Set(validOrders.map(o=>o.id));
+ const orderItems=items.filter(i=>validOrderIds.has(i.order_id));
  const cogs=orderItems.reduce((s,i)=>{const qty=Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0));return s+qty*(i.unit_cost==null?(productCosts.get(i.product_id)||0):(Number(i.unit_cost)||0))},0);
  const gross=sales-cogs;
  const expenseTotal=expenses.filter(e=>inDashboardRange(e.expense_date,range)).reduce((s,e)=>s+(Number(e.amount)||0),0);
@@ -207,8 +208,8 @@ async function dashboard(){
  '<div class="dash-share"><div><strong>Share with your partner</strong><p>On their phone or laptop, while connected to the same Wi-Fi network.</p></div><a href="http://192.168.1.41:5000" target="_blank" rel="noopener">http://192.168.1.41:5000</a></div>'+
  '<div class="period-tabs">'+periods.map(([v,l])=>'<button class="'+(dashboardPeriod===v?'active':'')+'" data-period="'+v+'">'+l+'</button>').join('')+'</div>'+
  '<div class="stats dashboard-stats">'+stats.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></article>').join('')+'</div>'+
- '<div class="backup-panel"><div><strong>Automatic backups</strong><p>Backup Now downloads a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
- '<p class="dash-updated">Snapshot refreshes automatically every 30 seconds while this page is open.</p>';
+ '<div class="backup-panel"><div><strong>Business backup</strong><p>Backup Now downloads a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
+ '<p class="dash-updated">Dashboard refreshes automatically every 30 seconds while this page is open.</p>';
  document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{dashboardPeriod=b.dataset.period;dashboard()});
  $('#backup-now').onclick=()=>{const snapshot={created_at:new Date().toISOString(),period:dashboardPeriod,orders,order_items:items,expenses,products,cash_transactions:cash,capital_transactions:capital,returns};const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')};
  if(dashboardRefreshTimer)clearInterval(dashboardRefreshTimer);
