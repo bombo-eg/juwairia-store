@@ -363,3 +363,33 @@ end;
 $$;
 revoke all on function public.post_business_return(uuid,bigint,date,integer,numeric,text,boolean,text,text) from public;
 grant execute on function public.post_business_return(uuid,bigint,date,integer,numeric,text,boolean,text,text) to authenticated;
+
+
+-- Record supplier payments against an optional purchase and cash ledger atomically.
+create or replace function public.post_supplier_payment(
+ p_supplier_id bigint,p_purchase_id bigint,p_payment_date date,p_amount numeric,
+ p_payment_method text default null,p_notes text default ''
+) returns bigint
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare v_purchase public.purchases%rowtype; v_payment_id bigint;
+begin
+ if not public.is_admin() then raise exception 'Administrator access required'; end if;
+ if p_amount is null or p_amount<=0 then raise exception 'Payment amount must be greater than zero'; end if;
+ if not exists(select 1 from public.suppliers where id=p_supplier_id) then raise exception 'Supplier not found'; end if;
+ if p_purchase_id is not null then
+  select * into v_purchase from public.purchases where id=p_purchase_id and supplier_id=p_supplier_id for update;
+  if not found then raise exception 'Purchase does not belong to this supplier'; end if;
+  if p_amount>(v_purchase.total-v_purchase.paid) then raise exception 'Payment exceeds the outstanding purchase balance'; end if;
+  update public.purchases set paid=paid+p_amount,payment_status=case when paid+p_amount>=total then 'Paid' else 'Partially Paid' end where id=p_purchase_id;
+ end if;
+ insert into public.supplier_payments(supplier_id,purchase_id,payment_date,amount,payment_method,notes)
+ values(p_supplier_id,p_purchase_id,coalesce(p_payment_date,current_date),p_amount,p_payment_method,left(coalesce(p_notes,''),1000)) returning id into v_payment_id;
+ insert into public.cash_transactions(transaction_date,direction,source_type,source_id,amount,payment_method,notes)
+ values(coalesce(p_payment_date,current_date),'out','supplier_payment',v_payment_id::text,p_amount,p_payment_method,left(coalesce(p_notes,'Supplier payment'),1000));
+ return v_payment_id;
+end;
+$$;
+revoke all on function public.post_supplier_payment(bigint,bigint,date,numeric,text,text) from public;
+grant execute on function public.post_supplier_payment(bigint,bigint,date,numeric,text,text) to authenticated;
