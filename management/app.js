@@ -66,7 +66,7 @@ $('#logout').addEventListener('click',async()=>{try{const {error}=await db.auth.
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)navigate(b.dataset.open)});
 
-async function navigate(view){current=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=titles[view]||view;$('#crumb').textContent=(titles[view]||view).toUpperCase();$('#view').innerHTML='<div class="loading">Loading…</div>';try{if(view==='adjustments')return await adjustmentsView();if(view==='returns')return await returnsView();if(view==='suppliers')return await suppliersView();if(view==='dashboard')return await dashboard();if(schemas[view])return await renderCrud(view);if(view==='reports')return await reports();if(view==='orders'||view==='cod')return await ordersView(view);if(view==='purchases')return await purchasesView();if(view==='settings')return await settings();if(view==='collections')return await collections();if(view==='media')return await mediaLibrary();if(view==='catalog')return await catalog();return await cmsModule(view)}catch(e){$('#view').innerHTML='<div class="panel"><h2>Could not load this section</h2><p class="muted">'+esc(e.message)+'</p><p class="muted">Run the management database migration in Supabase, then refresh this page.</p></div>';}}
+async function navigate(view){current=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=titles[view]||view;$('#crumb').textContent=(titles[view]||view).toUpperCase();$('#view').innerHTML='<div class="loading">Loading…</div>';try{if(view==='adjustments')return await adjustmentsView();if(view==='returns')return await returnsView();if(view==='suppliers')return await suppliersView();if(view==='dashboard')return await dashboard();if(view==='products')return await productsInventoryView();if(schemas[view])return await renderCrud(view);if(view==='reports')return await reports();if(view==='orders'||view==='cod')return await ordersView(view);if(view==='purchases')return await purchasesView();if(view==='settings')return await settings();if(view==='collections')return await collections();if(view==='media')return await mediaLibrary();if(view==='catalog')return await catalog();return await cmsModule(view)}catch(e){$('#view').innerHTML='<div class="panel"><h2>Could not load this section</h2><p class="muted">'+esc(e.message)+'</p><p class="muted">Run the management database migration in Supabase, then refresh this page.</p></div>';}}
 async function adjustmentsView(){
 const [pr,ar]=await Promise.all([db.from('products').select('id,name,stock,avg_cost').order('name'),db.from('stock_adjustments').select('*').order('adjustment_date',{ascending:false}).order('id',{ascending:false}).limit(500)]);
 if(pr.error)throw pr.error;if(ar.error)throw ar.error;
@@ -106,6 +106,27 @@ f.quantity.oninput=()=>{const o=f.order_item_id.selectedOptions[0];if(o?.dataset
 f.onsubmit=async e=>{e.preventDefault();const opt=f.order_item_id.selectedOptions[0];if(!opt?.value){toast('Choose an order item');return}try{const {error}=await db.rpc('post_business_return',{p_order_id:f.order_id.value,p_order_item_id:Number(f.order_item_id.value),p_return_date:f.return_date.value,p_quantity:Number(f.quantity.value),p_refund_amount:Number(f.refund_amount.value),p_refund_status:f.refund_status.value,p_restocked:f.restocked.checked,p_reason:f.reason.value,p_notes:f.notes.value});if(error)throw error;close();toast('Return recorded successfully');await returnsView()}catch(err){showError(err)}};
 }
 
+async function productsInventoryView(){
+ const [pr,ir]=await Promise.all([
+  db.from('products').select('id,name,category,sku,price,stock,avg_cost,active').order('name'),
+  db.from('stock_movements').select('product_id,quantity,direction,created_at').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(pr.error)throw pr.error;if(ir.error)throw ir.error;
+ const rows=pr.data||[];
+ const totalValue=rows.reduce((a,p)=>a+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
+ const low=rows.filter(p=>(Number(p.stock)||0)<=0);
+ const body=rows.map(p=>{
+  const stock=Number(p.stock)||0,cost=Number(p.avg_cost)||0,price=Number(p.price)||0;
+  const margin=price>0?((price-cost)/price*100):0;
+  const state=stock<=0?'Out of stock':stock<=3?'Low stock':'In stock';
+  return '<tr><td><strong>'+esc(p.name)+'</strong><br><span class="muted">'+esc(p.sku||p.category||'')+'</span></td><td>'+money(price)+'</td><td>'+money(cost)+'</td><td>'+stock+'</td><td>'+money(stock*cost)+'</td><td>'+margin.toFixed(1)+'%</td><td><span class="pill">'+state+'</span></td><td><button data-product-edit="'+p.id+'">Edit details</button></td></tr>';
+ }).join('');
+ $('#view').innerHTML='<div class="section-head"><div><h2>Products & Inventory</h2><div class="muted">Live stock value uses current stock × weighted-average cost. Cost and stock are changed through purchases, sales, returns and adjustments—not by editing the product card.</div></div><button class="primary" id="add-product">＋ Add product</button></div><div class="stats dashboard-stats"><article class="stat"><span>Active products</span><strong>'+rows.filter(p=>p.active!==false).length+'</strong></article><article class="stat"><span>Inventory value</span><strong>'+money(totalValue)+'</strong></article><article class="stat"><span>Out of stock</span><strong>'+low.length+'</strong></article></div><div class="toolbar"><input id="inventory-search" class="control" placeholder="Search products by name, SKU or category"><button class="secondary" id="inventory-export">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Selling price</th><th>Avg. unit cost</th><th>Current stock</th><th>Inventory value</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(body||'<tr><td colspan="8" class="empty">No products added yet.</td></tr>')+'</tbody></table></div>';
+ $('#add-product').onclick=()=>openForm('products');
+ document.querySelectorAll('[data-product-edit]').forEach(b=>b.onclick=()=>openForm('products',rows.find(p=>String(p.id)===b.dataset.productEdit)));
+ $('#inventory-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')};
+ $('#inventory-export').onclick=()=>csv('products-inventory',rows.map(p=>({...p,inventory_value:(Number(p.stock)||0)*(Number(p.avg_cost)||0),margin_pct:Number(p.price)>0?((Number(p.price)-Number(p.avg_cost||0))/Number(p.price))*100:0})));
+}
 async function suppliersView(){
 const [sr,pr,payr]=await Promise.all([db.from('suppliers').select('*').order('name'),db.from('purchases').select('id,supplier_id,total,paid,purchase_date,payment_status').order('purchase_date',{ascending:false}),db.from('supplier_payments').select('supplier_id,amount,payment_date')]);
 for(const x of [sr,pr,payr])if(x.error)throw x.error;
