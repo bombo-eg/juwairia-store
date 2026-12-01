@@ -107,18 +107,15 @@ f.onsubmit=async e=>{e.preventDefault();const opt=f.order_item_id.selectedOption
 }
 
 async function productsInventoryView(){
- const [pr,ir]=await Promise.all([
-  db.from('products').select('id,name,category,sku,price,stock,avg_cost,active').order('name'),
-  db.from('stock_movements').select('product_id,quantity,direction,created_at').order('created_at',{ascending:false}).limit(100)
- ]);
- if(pr.error)throw pr.error;if(ir.error)throw ir.error;
- const rows=pr.data||[];
+ const {data,error}=await db.from('products').select('id,name,category,sku,price,stock,avg_cost,active').order('name');
+ if(error)throw error;
+ const rows=data||[];
  const totalValue=rows.reduce((a,p)=>a+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
- const low=rows.filter(p=>(Number(p.stock)||0)<=0);
+ const outOfStock=rows.filter(p=>(Number(p.stock)||0)<=0);
  const body=rows.map(p=>{
   const stock=Number(p.stock)||0,cost=Number(p.avg_cost)||0,price=Number(p.price)||0;
   const margin=price>0?((price-cost)/price*100):0;
-  const state=stock<=0?'Out of stock':stock<=3?'Low stock':'In stock';
+  const state=stock<=0?'Out of stock':'In stock';
   return '<tr><td><strong>'+esc(p.name)+'</strong><br><span class="muted">'+esc(p.sku||p.category||'')+'</span></td><td>'+money(price)+'</td><td>'+money(cost)+'</td><td>'+stock+'</td><td>'+money(stock*cost)+'</td><td>'+margin.toFixed(1)+'%</td><td><span class="pill">'+state+'</span></td><td><button data-product-edit="'+p.id+'">Edit details</button></td></tr>';
  }).join('');
  $('#view').innerHTML='<div class="section-head"><div><h2>Products & Inventory</h2><div class="muted">Live stock value uses current stock × weighted-average cost. Cost and stock are changed through purchases, sales, returns and adjustments—not by editing the product card.</div></div><button class="primary" id="add-product">＋ Add product</button></div><div class="stats dashboard-stats"><article class="stat"><span>Active products</span><strong>'+rows.filter(p=>p.active!==false).length+'</strong></article><article class="stat"><span>Inventory value</span><strong>'+money(totalValue)+'</strong></article><article class="stat"><span>Out of stock</span><strong>'+low.length+'</strong></article></div><div class="toolbar"><input id="inventory-search" class="control" placeholder="Search products by name, SKU or category"><button class="secondary" id="inventory-export">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Selling price</th><th>Avg. unit cost</th><th>Current stock</th><th>Inventory value</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(body||'<tr><td colspan="8" class="empty">No products added yet.</td></tr>')+'</tbody></table></div>';
