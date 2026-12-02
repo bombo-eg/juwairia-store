@@ -199,14 +199,15 @@ function inDashboardRange(value,range){
  if(!range)return true;if(!value)return false;const d=new Date(value);return d>=range.start&&d<range.end;
 }
 async function dashboard(){
- const [orders,items,expenses,products,cash,capital,returns]=await Promise.all([
+ const [orders,items,expenses,products,cash,capital,returns,purchases]=await Promise.all([
   dashboardRows('orders','id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount'),
   dashboardRows('order_items','order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total'),
   dashboardRows('business_expenses','amount,expense_date,payment_status'),
   dashboardRows('products','id,stock,avg_cost'),
   dashboardRows('cash_transactions','transaction_date,direction,amount'),
   dashboardRows('capital_transactions','transaction_date,type,amount'),
-  dashboardRows('returns','order_id,quantity,refund_amount,refund_status,return_date')
+  dashboardRows('returns','order_id,quantity,refund_amount,refund_status,return_date'),
+  dashboardRows('purchases','paid,purchase_date')
  ]);
  const range=dashboardRange(dashboardPeriod),filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
  const validOrders=filteredOrders.filter(o=>o.status==='delivered');
@@ -219,8 +220,13 @@ async function dashboard(){
  const expenseTotal=expenses.filter(e=>inDashboardRange(e.expense_date,range)).reduce((s,e)=>s+(Number(e.amount)||0),0);
  const net=gross-expenseTotal;
  const inventory=products.reduce((s,p)=>s+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
- const availableCash=cash.reduce((s,x)=>s+(x.direction==='in'?1:-1)*(Number(x.amount)||0),0);
- const pendingCOD=filteredOrders.filter(o=>String(o.payment_method||'').toLowerCase()==='cod'&&o.settlement_status!=='Collected'&&o.status!=='cancelled').reduce((s,o)=>s+Math.max(0,(Number(o.total)||0)-(Number(o.amount_collected)||0)),0);
+ const cashIn=orders.filter(o=>String(o.payment_method||'').toLowerCase()!=='cod'||o.settlement_status==='Collected').reduce((sum,o)=>sum+(Number(o.amount_collected)||0),0);
+ const purchasesPaid=purchases.reduce((sum,p)=>sum+(Number(p.paid)||0),0);
+ const allExpensesPaid=expenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+ const capitalIn=capital.filter(x=>['Initial Capital','Additional Capital'].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+ const capitalOut=capital.filter(x=>x.type==='Owner Withdrawal').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+ const availableCash=capitalIn-capitalOut+cashIn-purchasesPaid-allExpensesPaid;
+ const pendingCOD=filteredOrders.filter(o=>String(o.payment_method||'').toLowerCase()==='cod'&&o.settlement_status!=='Collected'&&o.status==='delivered').reduce((s,o)=>s+Math.max(0,(Number(o.total)||0)-(Number(o.amount_collected)||0)),0);
  const ownerCapital=capital.reduce((s,x)=>s+(String(x.type).toLowerCase().includes('withdraw')?-1:1)*(Number(x.amount)||0),0);
  const delivered=filteredOrders.filter(o=>o.status==='delivered').length;
  const cancelled=filteredOrders.filter(o=>o.status==='cancelled').length;
@@ -260,13 +266,13 @@ function card(m){return '<article class="module-card"><h3>'+m[1]+'</h3><p>'+m[2]
 async function renderCrud(key){const s=schemas[key];let query=db.from(s.table).select('*').limit(500);if(s.orderBy)query=query.order(s.orderBy,{ascending:s.ascending!==false});const {data,error}=await query;if(error)throw error;cache[key]=data||[];const cols=s.fields.slice(0,5);$('#view').innerHTML='<div class="section-head"><div><h2>'+s.title+'</h2><div class="muted">Manage records and keep your business data up to date.</div></div><button class="primary" id="add-record">＋ Add '+s.title.replace(/s$/,'')+'</button></div><div class="toolbar"><input id="table-search" class="control" placeholder="Search records…"><button id="export-table" class="secondary">Export CSV</button></div><div class="table-wrap"><table><thead><tr>'+cols.map(f=>'<th>'+f[1]+'</th>').join('')+'<th>Actions</th></tr></thead><tbody>'+((data||[]).map(row=>'<tr>'+cols.map(f=>'<td>'+esc(row[f[0]]??'—')+'</td>').join('')+'<td><div class="actions"><button data-edit="'+row.id+'">Edit</button><button data-delete="'+row.id+'">Delete</button></div></td></tr>').join('')||'<tr><td colspan="'+(cols.length+1)+'" class="empty">No records yet.</td></tr>')+'</tbody></table></div>';$('#add-record').onclick=()=>openForm(key);$('#table-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')};$('#export-table').onclick=()=>csv(s.table,data||[]);document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(key,(data||[]).find(r=>String(r.id)===b.dataset.edit)));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const row=(data||[]).find(r=>String(r.id)===b.dataset.delete);if(!row||!confirm('Delete this record?'))return;try{const {error}=await db.from(s.table).delete().eq('id',row.id);if(error)throw error;toast('Record deleted');await renderCrud(key)}catch(err){showError(err)}})}
 function openForm(key,row){const s=schemas[key];const fields=s.fields.map(([name,label,type,required])=>{const val=row?.[name];if(type==='checkbox')return '<label class="field-label"><span>'+label+'</span><input name="'+name+'" type="checkbox" '+((row?!!val:['active','visible'].includes(name))?'checked':'')+'></label>';if(type==='textarea')return '<label class="field-label full">'+label+'<textarea class="control" name="'+name+'">'+esc(val||'')+'</textarea></label>';return '<label class="field-label">'+label+'<input class="control" name="'+name+'" type="'+type+'" value="'+esc(type==='datetime-local'&&val?String(val).slice(0,16):(val??''))+'" '+(required?'required':'')+'></label>'}).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>'+(row?'Edit ':'Add ')+s.title+'</h2><button class="secondary" id="close-modal">Close</button></div><form id="record-form"><div class="form-grid">'+fields+'</div><div class="modal-actions"><button type="button" class="secondary" id="cancel-modal">Cancel</button><button class="primary">Save</button></div></form></div></div>';const close=()=>$('#modal-root').innerHTML='';$('#close-modal').onclick=close;$('#cancel-modal').onclick=close;$('#record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const [k,v] of fd.entries()){const f=s.fields.find(x=>x[0]===k);payload[k]=f?.[2]==='number'?(v===''?null:Number(v)):f?.[2]==='datetime-local'?(v?new Date(v).toISOString():null):v}for(const [k,l,t] of s.fields)if(t==='checkbox')payload[k]=e.target.elements[k].checked;if(row?.id)payload.id=row.id;try{const {error}=row?await db.from(s.table).update(payload).eq('id',row.id):await db.from(s.table).insert(payload);if(error)throw error;close();toast('Saved successfully');await renderCrud(key)}catch(err){showError(err)}}}
 async function reports(){
- const [orders,items,expenses,products,cash,capital]=await Promise.all([
-  dashboardRows('orders','id,order_number,status,total,created_at,discount_amount'),
+ const [orders,items,expenses,products,capital,purchases]=await Promise.all([
+  dashboardRows('orders','id,order_number,status,total,created_at,discount_amount,payment_method,amount_collected,settlement_status'),
   dashboardRows('order_items','order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total'),
   dashboardRows('business_expenses','amount,expense_date,category,description,payment_status'),
   dashboardRows('products','id,name,stock,avg_cost'),
-  dashboardRows('cash_transactions','transaction_date,direction,source_type,source_id,amount,payment_method,notes'),
-  dashboardRows('capital_transactions','transaction_date,type,amount,notes')
+  dashboardRows('capital_transactions','transaction_date,type,amount,notes'),
+  dashboardRows('purchases','paid,purchase_date')
  ]);
  const months={};
  const ensure=m=>months[m]??={orders:0,revenue:0,cogs:0,gross:0,expenses:0,net:0,units:0};
@@ -284,9 +290,14 @@ async function reports(){
  const rows=Object.keys(months).sort().reverse().map(month=>({month,...Object.fromEntries(Object.entries(months[month]).map(([k,v])=>[k,Math.round(v*100)/100]))}));
  const sum=k=>rows.reduce((a,r)=>a+(Number(r[k])||0),0);
  const inventory=products.reduce((a,p)=>a+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
- const cashBalance=cash.reduce((a,x)=>a+(String(x.direction).toLowerCase()==='in'?1:-1)*(Number(x.amount)||0),0);
- const capitalBalance=capital.reduce((a,x)=>a+(String(x.type||'').toLowerCase().includes('withdraw')?-1:1)*(Number(x.amount)||0),0);
- const cards=[['Delivered revenue',sum('revenue')],['Cost of goods sold',sum('cogs')],['Gross profit',sum('gross')],['Operating expenses',sum('expenses')],['Net profit',sum('net')],['Inventory value',inventory],['Cash ledger balance',cashBalance],['Owner capital',capitalBalance]];
+ const cashIn=orders.filter(o=>String(o.payment_method||'').toLowerCase()!=='cod'||o.settlement_status==='Collected').reduce((a,o)=>a+(Number(o.amount_collected)||0),0);
+ const purchasesPaid=purchases.reduce((a,p)=>a+(Number(p.paid)||0),0);
+ const allExpenses=expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+ const capitalIn=capital.filter(x=>['Initial Capital','Additional Capital'].includes(x.type)).reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const capitalOut=capital.filter(x=>x.type==='Owner Withdrawal').reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const cashBalance=capitalIn-capitalOut+cashIn-purchasesPaid-allExpenses;
+ const capitalBalance=capitalIn-capitalOut;
+ const cards=[['Delivered revenue',sum('revenue')],['Cost of goods sold',sum('cogs')],['Gross profit',sum('gross')],['Operating expenses',sum('expenses')],['Net profit',sum('net')],['Inventory value',inventory],['Available cash',cashBalance],['Owner capital',capitalBalance]];
  $('#view').innerHTML='<div class="section-head"><div><h2>Financial performance</h2><div class="muted">Delivered orders only. COGS uses the unit-cost snapshot stored on each order item, adjusted for returned quantities.</div></div><button class="secondary" id="export-monthly">Export monthly CSV</button></div><div class="stats dashboard-stats">'+cards.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+money(x[1])+'</strong></article>').join('')+'</div><div class="section-head"><h2>Monthly performance</h2></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Delivered orders</th><th>Units sold</th><th>Revenue</th><th>COGS</th><th>Gross profit</th><th>Expenses</th><th>Net profit</th></tr></thead><tbody>'+(rows.map(r=>'<tr><td>'+r.month+'</td><td>'+r.orders+'</td><td>'+r.units+'</td><td>'+money(r.revenue)+'</td><td>'+money(r.cogs)+'</td><td>'+money(r.gross)+'</td><td>'+money(r.expenses)+'</td><td>'+money(r.net)+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No delivered orders or expenses recorded yet.</td></tr>')+'</tbody></table></div><div class="section-head"><h2>Export business records</h2></div><div class="module-grid">'+['products','suppliers','purchases','purchase_items','supplier_payments','orders','order_items','business_expenses','returns','stock_adjustments','stock_movements','capital_transactions','cash_transactions'].map(t=>'<article class="module-card"><h3>'+t.replaceAll('_',' ')+'</h3><p>Download the current table as CSV for Excel.</p><button class="secondary" data-export="'+t+'">Download CSV</button></article>').join('')+'</div>';
  $('#export-monthly').onclick=()=>csv('juwairia-monthly-performance',rows);
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=async()=>{try{const data=await dashboardRows(b.dataset.export,'*',1000);csv(b.dataset.export,data)}catch(err){showError(err)}});
