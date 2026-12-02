@@ -30,7 +30,7 @@ Open `admin.html` and sign in with the Supabase Auth account whose `profiles.rol
 
 ## Before launch
 
-1. Run the migration above.
+1. Run both SQL files above in order.
 2. Sign in to Admin and add the real catalog, prices, and actual stock. Do not use placeholder stock.
 3. Upload real product images.
 4. Place a test order with a test product, verify the order appears in Admin and stock decreases.
