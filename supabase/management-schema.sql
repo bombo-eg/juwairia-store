@@ -396,6 +396,9 @@ revoke all on function public.post_supplier_payment(bigint,bigint,date,numeric,t
 grant execute on function public.post_supplier_payment(bigint,bigint,date,numeric,text,text) to authenticated;
 
 
+-- Low-stock threshold used by the Products & Inventory section.
+alter table public.products add column if not exists reorder_level integer not null default 0 check(reorder_level>=0);
+
 -- Compatibility fields required by the uploaded accessories business manager.
 alter table public.suppliers add column if not exists address text;
 alter table public.business_expenses add column if not exists related_order_id uuid references public.orders(id) on delete set null;
