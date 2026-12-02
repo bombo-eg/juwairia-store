@@ -4,9 +4,12 @@ The storefront and admin dashboard use Supabase directly from the static HTML si
 
 ## One-time database migration
 
-The base schema was created earlier. Run the **new migration** once in Supabase SQL Editor:
+The base storefront schema is already present. Run these SQL files in Supabase SQL Editor in this order:
 
-`supabase/migrations/20261125_storefront_checkout.sql`
+1. `supabase/migrations/20261125_storefront_checkout.sql` — storefront checkout and catalog fields (skip only if it has already been applied).
+2. `supabase/management-schema.sql` — business manager tables, supplier/purchase/payment ledgers, expenses, returns, stock adjustments, capital, reporting support, admin-only policies and transactional posting functions.
+
+The management portal will not load its business modules until the second file has been executed.
 
 This adds catalog merchandising fields and the secure `place_order` RPC. It also removes public direct order inserts so checkout can only create an order through the trusted transaction. The RPC recalculates prices from the database, validates stock, decrements inventory, and writes the order plus items atomically.
 
