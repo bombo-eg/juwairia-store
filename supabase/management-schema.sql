@@ -394,3 +394,28 @@ end;
 $$;
 revoke all on function public.post_supplier_payment(bigint,bigint,date,numeric,text,text) from public;
 grant execute on function public.post_supplier_payment(bigint,bigint,date,numeric,text,text) to authenticated;
+
+
+-- Compatibility fields required by the uploaded accessories business manager.
+alter table public.suppliers add column if not exists address text;
+alter table public.business_expenses add column if not exists related_order_id uuid references public.orders(id) on delete set null;
+alter table public.business_expenses add column if not exists notes text;
+alter table public.orders add column if not exists customer_shipping_charge numeric(12,2) not null default 0;
+alter table public.orders add column if not exists gift_cost numeric(12,2) not null default 0;
+alter table public.orders add column if not exists packaging_cost numeric(12,2) not null default 0;
+
+-- Snapshot weighted-average unit cost on each sold line.
+create or replace function public.snapshot_order_item_cost()
+returns trigger language plpgsql security definer set search_path=public,pg_temp
+as $$
+begin
+ if new.unit_cost is null and new.product_id is not null then
+  select coalesce(avg_cost,0) into new.unit_cost from public.products where id=new.product_id;
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists order_items_snapshot_unit_cost on public.order_items;
+create trigger order_items_snapshot_unit_cost
+before insert on public.order_items
+for each row execute function public.snapshot_order_item_cost();
