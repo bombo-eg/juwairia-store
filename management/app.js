@@ -27,7 +27,7 @@ const modules=[
 ['seo','SEO & Site Settings','Edit page titles, descriptions and site contact details.']
 ];
 const schemas={
-products:{table:'products',title:'Products',fields:[['name','Name','text',true],['category','Category','text',true],['price','Selling Price (EGP)','number',true],['description','Description','textarea'],['image_url','Primary Image URL','text'],['sku','SKU','text'],['active','Active','checkbox'],['featured','Featured','checkbox']]},
+products:{table:'products',title:'Products',fields:[['name','Name','text',true],['category','Category','text',true],['price','Selling Price (EGP)','number',true],['reorder_level','Low-stock alert level (units)','number'],['description','Description','textarea'],['image_url','Primary Image URL','text'],['sku','SKU','text'],['active','Active','checkbox'],['featured','Featured','checkbox']]},
 suppliers:{table:'suppliers',title:'Suppliers',fields:[['name','Name','text',true],['phone','Phone','text'],['address','Address','text'],['notes','Notes','textarea']]},
 expenses:{table:'business_expenses',title:'Expenses',fields:[['expense_date','Date','date',true],['category','Category','text',true],['description','Description','text',true],['amount','Amount (EGP)','number',true],['payment_method','Payment Method','text'],['payment_status','Payment Status','text'],['related_order_id','Related Order ID','text'],['notes','Notes','textarea']]},
 capital:{table:'capital_transactions',title:'Capital',fields:[['transaction_date','Date','date',true],['type','Type','text',true],['amount','Amount (EGP)','number',true],['notes','Notes','textarea']]},
@@ -107,23 +107,27 @@ f.onsubmit=async e=>{e.preventDefault();const opt=f.order_item_id.selectedOption
 }
 
 async function productsInventoryView(){
- const {data,error}=await db.from('products').select('id,name,category,sku,price,stock,avg_cost,active').order('name');
+ const {data,error}=await db.from('products').select('id,name,category,sku,price,stock,avg_cost,reorder_level,active').order('name');
  if(error)throw error;
  const rows=data||[];
- const totalValue=rows.reduce((a,p)=>a+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
- const outOfStock=rows.filter(p=>(Number(p.stock)||0)<=0);
+ const totalValue=rows.reduce((sum,p)=>sum+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
+ const low=rows.filter(p=>{
+  const stock=Number(p.stock)||0,threshold=Number(p.reorder_level)||0;
+  return stock<=0||(threshold>0&&stock<=threshold);
+ });
  const body=rows.map(p=>{
-  const stock=Number(p.stock)||0,cost=Number(p.avg_cost)||0,price=Number(p.price)||0;
+  const stock=Number(p.stock)||0,cost=Number(p.avg_cost)||0,price=Number(p.price)||0,threshold=Number(p.reorder_level)||0;
   const margin=price>0?((price-cost)/price*100):0;
-  const state=stock<=0?'Out of stock':'In stock';
+  const state=stock<=0?'Out of stock':(threshold>0&&stock<=threshold?'Low stock':'In stock');
   return '<tr><td><strong>'+esc(p.name)+'</strong><br><span class="muted">'+esc(p.sku||p.category||'')+'</span></td><td>'+money(price)+'</td><td>'+money(cost)+'</td><td>'+stock+'</td><td>'+money(stock*cost)+'</td><td>'+margin.toFixed(1)+'%</td><td><span class="pill">'+state+'</span></td><td><button data-product-edit="'+p.id+'">Edit details</button></td></tr>';
  }).join('');
- $('#view').innerHTML='<div class="section-head"><div><h2>Products & Inventory</h2><div class="muted">Live stock value uses current stock × weighted-average cost. Cost and stock are changed through purchases, sales, returns and adjustments—not by editing the product card.</div></div><button class="primary" id="add-product">＋ Add product</button></div><div class="stats dashboard-stats"><article class="stat"><span>Active products</span><strong>'+rows.filter(p=>p.active!==false).length+'</strong></article><article class="stat"><span>Inventory value</span><strong>'+money(totalValue)+'</strong></article><article class="stat"><span>Out of stock</span><strong>'+low.length+'</strong></article></div><div class="toolbar"><input id="inventory-search" class="control" placeholder="Search products by name, SKU or category"><button class="secondary" id="inventory-export">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Selling price</th><th>Avg. unit cost</th><th>Current stock</th><th>Inventory value</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(body||'<tr><td colspan="8" class="empty">No products added yet.</td></tr>')+'</tbody></table></div>';
+ $('#view').innerHTML='<div class="section-head"><div><h2>Products & Inventory</h2><div class="muted">Live stock value uses current stock × weighted-average cost. Purchases update average cost; sales, returns and adjustments update stock. Set a low-stock alert level in product details.</div></div><button class="primary" id="add-product">＋ Add product</button></div><div class="stats dashboard-stats"><article class="stat"><span>Active products</span><strong>'+rows.filter(p=>p.active!==false).length+'</strong></article><article class="stat"><span>Inventory value</span><strong>'+money(totalValue)+'</strong></article><article class="stat"><span>Low / out of stock</span><strong>'+low.length+'</strong></article></div><div class="toolbar"><input id="inventory-search" class="control" placeholder="Search products by name, SKU or category"><button class="secondary" id="inventory-export">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Selling price</th><th>Avg. unit cost</th><th>Current stock</th><th>Inventory value</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(body||'<tr><td colspan="8" class="empty">No products added yet.</td></tr>')+'</tbody></table></div>';
  $('#add-product').onclick=()=>openForm('products');
  document.querySelectorAll('[data-product-edit]').forEach(b=>b.onclick=()=>openForm('products',rows.find(p=>String(p.id)===b.dataset.productEdit)));
  $('#inventory-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')};
  $('#inventory-export').onclick=()=>csv('products-inventory',rows.map(p=>({...p,inventory_value:(Number(p.stock)||0)*(Number(p.avg_cost)||0),margin_pct:Number(p.price)>0?((Number(p.price)-Number(p.avg_cost||0))/Number(p.price))*100:0})));
 }
+
 async function suppliersView(){
 const [sr,pr,payr]=await Promise.all([db.from('suppliers').select('*').order('name'),db.from('purchases').select('id,supplier_id,total,paid,purchase_date,payment_status').order('purchase_date',{ascending:false}),db.from('supplier_payments').select('supplier_id,amount,payment_date')]);
 for(const x of [sr,pr,payr])if(x.error)throw x.error;
@@ -199,94 +203,109 @@ function inDashboardRange(value,range){
  if(!range)return true;if(!value)return false;const d=new Date(value);return d>=range.start&&d<range.end;
 }
 async function dashboard(){
- const [orders,items,expenses,products,cash,capital,returns,purchases]=await Promise.all([
-  dashboardRows('orders','id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount'),
+ const [orders,items,expenses,products,capital,purchases]=await Promise.all([
+  dashboardRows('orders','id,total,status,payment_method,amount_collected,settlement_status,created_at,discount_amount,shipping_cost,customer_shipping_charge,gift_cost,packaging_cost'),
   dashboardRows('order_items','order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total'),
   dashboardRows('business_expenses','amount,expense_date,payment_status'),
-  dashboardRows('products','id,stock,avg_cost'),
-  dashboardRows('cash_transactions','transaction_date,direction,amount'),
+  dashboardRows('products','id,stock,avg_cost,reorder_level'),
   dashboardRows('capital_transactions','transaction_date,type,amount'),
-  dashboardRows('returns','order_id,quantity,refund_amount,refund_status,return_date'),
   dashboardRows('purchases','paid,purchase_date')
  ]);
- const range=dashboardRange(dashboardPeriod),filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
- const validOrders=filteredOrders.filter(o=>o.status==='delivered');
- const sales=validOrders.reduce((s,o)=>s+(Number(o.total)||0),0);
- const productCosts=new Map(products.map(p=>[p.id,Number(p.avg_cost)||0]));
- const validOrderIds=new Set(validOrders.map(o=>o.id));
- const orderItems=items.filter(i=>validOrderIds.has(i.order_id));
- const cogs=orderItems.reduce((s,i)=>{const qty=Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0));return s+qty*(i.unit_cost==null?(productCosts.get(i.product_id)||0):(Number(i.unit_cost)||0))},0);
- const gross=sales-cogs;
- const expenseTotal=expenses.filter(e=>inDashboardRange(e.expense_date,range)).reduce((s,e)=>s+(Number(e.amount)||0),0);
- const net=gross-expenseTotal;
- const inventory=products.reduce((s,p)=>s+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
+ const range=dashboardRange(dashboardPeriod);
+ const filteredOrders=orders.filter(o=>inDashboardRange(o.created_at,range));
+ const delivered=filteredOrders.filter(o=>String(o.status).toLowerCase()==='delivered');
+ const deliveredIds=new Set(delivered.map(o=>o.id));
+ const deliveredItems=items.filter(i=>deliveredIds.has(i.order_id));
+ const productRevenue=delivered.reduce((sum,o)=>{
+  const orderItems=items.filter(i=>i.order_id===o.id);
+  return sum+orderItems.reduce((v,i)=>v+(Number(i.quantity)||0)*(Number(i.unit_price)||0),0)-(Number(o.discount_amount)||0);
+ },0);
+ const shippingRevenue=delivered.reduce((sum,o)=>sum+(Number(o.customer_shipping_charge)||0),0);
+ const sales=productRevenue+shippingRevenue;
+ const cogs=deliveredItems.reduce((sum,i)=>{
+  const qty=Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0));
+  return sum+qty*(Number(i.unit_cost)||0);
+ },0);
+ const gross=productRevenue-cogs;
+ const shippingAndOrderCosts=delivered.reduce((sum,o)=>sum+(Number(o.customer_shipping_charge)||0)-(Number(o.shipping_cost)||0)-(Number(o.gift_cost)||0)-(Number(o.packaging_cost)||0),0);
+ const expenseTotal=expenses.filter(e=>inDashboardRange(e.expense_date,range)).reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+ const net=gross+shippingAndOrderCosts-expenseTotal;
+ const inventory=products.reduce((sum,p)=>sum+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
  const cashIn=orders.filter(o=>String(o.payment_method||'').toLowerCase()!=='cod'||o.settlement_status==='Collected').reduce((sum,o)=>sum+(Number(o.amount_collected)||0),0);
  const purchasesPaid=purchases.reduce((sum,p)=>sum+(Number(p.paid)||0),0);
- const allExpensesPaid=expenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+ const allExpensesPaid=expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
  const capitalIn=capital.filter(x=>['Initial Capital','Additional Capital'].includes(x.type)).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const capitalOut=capital.filter(x=>x.type==='Owner Withdrawal').reduce((sum,x)=>sum+(Number(x.amount)||0),0);
  const availableCash=capitalIn-capitalOut+cashIn-purchasesPaid-allExpensesPaid;
- const pendingCOD=filteredOrders.filter(o=>String(o.payment_method||'').toLowerCase()==='cod'&&o.settlement_status!=='Collected'&&o.status==='delivered').reduce((s,o)=>s+Math.max(0,(Number(o.total)||0)-(Number(o.amount_collected)||0)),0);
- const ownerCapital=capital.reduce((s,x)=>s+(String(x.type).toLowerCase().includes('withdraw')?-1:1)*(Number(x.amount)||0),0);
- const delivered=filteredOrders.filter(o=>o.status==='delivered').length;
- const cancelled=filteredOrders.filter(o=>o.status==='cancelled').length;
- const pending=filteredOrders.filter(o=>['new','confirmed','preparing','shipped'].includes(o.status)).length;
- const units=orderItems.filter(i=>validOrderIds.has(i.order_id)).reduce((s,i)=>s+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0)),0);
- const avg=validOrders.length?sales/validOrders.length:0;
- const fmt=n=>money(n);
+ const pendingCOD=filteredOrders.filter(o=>String(o.payment_method||'').toLowerCase()==='cod'&&String(o.status).toLowerCase()==='delivered'&&o.settlement_status!=='Collected').reduce((sum,o)=>{
+  const netProducts=(Number(o.total)||0)-(Number(o.discount_amount)||0);
+  return sum+Math.max(0,netProducts+(Number(o.customer_shipping_charge)||0)-(Number(o.amount_collected)||0));
+ },0);
+ const ownerCapital=capitalIn-capitalOut;
+ const cancelled=filteredOrders.filter(o=>String(o.status).toLowerCase()==='cancelled').length;
+ const pending=filteredOrders.filter(o=>['new','confirmed','preparing','shipped'].includes(String(o.status).toLowerCase())).length;
+ const units=deliveredItems.reduce((sum,i)=>sum+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0)),0);
+ const avg=delivered.length?sales/delivered.length:0;
  const stats=[
-  ['Total Sales',fmt(sales),'Delivered orders only'],
-  ['Gross Profit',fmt(gross),'Delivered sales less cost of goods'],
-  ['Total Expenses',fmt(expenseTotal),'Recorded business expenses'],
-  ['Net Profit',fmt(net),'Gross profit less expenses'],
-  ['Inventory Value',fmt(inventory),'Current stock at weighted average cost'],
-  ['Available Cash',fmt(availableCash),'All-time cash ledger balance'],
-  ['Pending COD',fmt(pendingCOD),'Unsettled COD balance'],
-  ['Owner Capital',fmt(ownerCapital),'All-time contributions less withdrawals'],
-  ['Total Orders',filteredOrders.length,'All order statuses'],
-  ['Delivered',delivered,'Delivered orders'],
+  ['Total Sales',money(sales),'Delivered product sales, less discounts, plus customer shipping'],
+  ['Gross Profit',money(gross),'Product revenue less cost of goods sold'],
+  ['Total Expenses',money(expenseTotal),'Recorded business expenses in selected period'],
+  ['Net Profit',money(net),'Gross profit plus shipping margin, less gifts, packaging and expenses'],
+  ['Inventory Value',money(inventory),'Current stock at weighted-average unit cost'],
+  ['Available Cash',money(availableCash),'All-time capital + collected sales − paid purchases − expenses'],
+  ['Pending COD',money(pendingCOD),'Delivered COD orders awaiting courier settlement'],
+  ['Owner Capital',money(ownerCapital),'Contributions less owner withdrawals'],
+  ['Total Orders',filteredOrders.length,'All order statuses in selected period'],
+  ['Delivered',delivered.length,'Delivered orders'],
   ['Pending',pending,'New, confirmed, preparing or shipped'],
   ['Cancelled',cancelled,'Cancelled orders'],
-  ['Units Sold',units,'Net units after recorded returns'],
-  ['Avg Order Value',fmt(avg),'Sales divided by non-cancelled orders']
+  ['Units Sold',units,'Delivered units after recorded returns'],
+  ['Avg Order Value',money(avg),'Delivered sales divided by delivered orders']
  ];
  const periods=[['today','Today'],['week','This Week'],['month','This Month'],['year','This Year'],['all','All Time']];
  $('#view').innerHTML='<div class="dashboard-intro"><div class="eyebrow">LIVE BUSINESS SNAPSHOT</div><h2>Dashboard</h2><p>Live snapshot — updates automatically as you enter data.</p></div>'+
- '<div class="dash-share"><div><strong>Share with your partner</strong><p>On their phone or laptop, while connected to the same Wi-Fi network.</p></div><a href="http://192.168.1.41:5000" target="_blank" rel="noopener">http://192.168.1.41:5000</a></div>'+
  '<div class="period-tabs">'+periods.map(([v,l])=>'<button class="'+(dashboardPeriod===v?'active':'')+'" data-period="'+v+'">'+l+'</button>').join('')+'</div>'+
  '<div class="stats dashboard-stats">'+stats.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></article>').join('')+'</div>'+
- '<div class="backup-panel"><div><strong>Business backup</strong><p>Backup Now downloads a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
+ '<div class="backup-panel"><div><strong>Business backup</strong><p>Download a snapshot of your current business records as a JSON file.</p></div><button class="primary" id="backup-now">⇩ Backup Now</button></div>'+
  '<p class="dash-updated">Dashboard refreshes automatically every 30 seconds while this page is open.</p>';
  document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{dashboardPeriod=b.dataset.period;dashboard()});
- $('#backup-now').onclick=async()=>{const tables=['products','orders','order_items','suppliers','purchases','purchase_items','supplier_payments','business_expenses','stock_movements','returns','stock_adjustments','capital_transactions','cash_transactions','business_settings','collections','collection_products','cms_content','cms_navigation','cms_media','discount_codes','product_reviews','cms_seo'];const snapshot={created_at:new Date().toISOString(),format:'JUWAIRIA business data backup',tables:{}};const btn=$('#backup-now');btn.disabled=true;btn.textContent='Preparing backup…';try{for(const table of tables)snapshot.tables[table]=await dashboardRows(table,'*');const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')}catch(err){showError(err)}finally{btn.disabled=false;btn.textContent='⇩ Backup Now'}};
+ $('#backup-now').onclick=async()=>{
+  const tables=['products','orders','order_items','suppliers','purchases','purchase_items','supplier_payments','business_expenses','stock_movements','returns','stock_adjustments','capital_transactions','cash_transactions','business_settings','collections','collection_products','cms_content','cms_navigation','cms_media','discount_codes','product_reviews','cms_seo'];
+  const snapshot={created_at:new Date().toISOString(),format:'JUWAIRIA business data backup',tables:{}};
+  const btn=$('#backup-now');btn.disabled=true;btn.textContent='Preparing backup…';
+  try{for(const table of tables)snapshot.tables[table]=await dashboardRows(table,'*');const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='juwairia-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Backup downloaded')}
+  catch(err){showError(err)}finally{btn.disabled=false;btn.textContent='⇩ Backup Now'}
+ };
  if(dashboardRefreshTimer)clearInterval(dashboardRefreshTimer);
  dashboardRefreshTimer=setInterval(()=>{if(current==='dashboard')dashboard().catch(showError)},30000);
 }
+
 function card(m){return '<article class="module-card"><h3>'+m[1]+'</h3><p>'+m[2]+'</p><button class="secondary" data-open="'+m[0]+'">Open section →</button></article>'}
 async function renderCrud(key){const s=schemas[key];let query=db.from(s.table).select('*').limit(500);if(s.orderBy)query=query.order(s.orderBy,{ascending:s.ascending!==false});const {data,error}=await query;if(error)throw error;cache[key]=data||[];const cols=s.fields.slice(0,5);$('#view').innerHTML='<div class="section-head"><div><h2>'+s.title+'</h2><div class="muted">Manage records and keep your business data up to date.</div></div><button class="primary" id="add-record">＋ Add '+s.title.replace(/s$/,'')+'</button></div><div class="toolbar"><input id="table-search" class="control" placeholder="Search records…"><button id="export-table" class="secondary">Export CSV</button></div><div class="table-wrap"><table><thead><tr>'+cols.map(f=>'<th>'+f[1]+'</th>').join('')+'<th>Actions</th></tr></thead><tbody>'+((data||[]).map(row=>'<tr>'+cols.map(f=>'<td>'+esc(row[f[0]]??'—')+'</td>').join('')+'<td><div class="actions"><button data-edit="'+row.id+'">Edit</button><button data-delete="'+row.id+'">Delete</button></div></td></tr>').join('')||'<tr><td colspan="'+(cols.length+1)+'" class="empty">No records yet.</td></tr>')+'</tbody></table></div>';$('#add-record').onclick=()=>openForm(key);$('#table-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none')};$('#export-table').onclick=()=>csv(s.table,data||[]);document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(key,(data||[]).find(r=>String(r.id)===b.dataset.edit)));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const row=(data||[]).find(r=>String(r.id)===b.dataset.delete);if(!row||!confirm('Delete this record?'))return;try{const {error}=await db.from(s.table).delete().eq('id',row.id);if(error)throw error;toast('Record deleted');await renderCrud(key)}catch(err){showError(err)}})}
 function openForm(key,row){const s=schemas[key];const fields=s.fields.map(([name,label,type,required])=>{const val=row?.[name];if(type==='checkbox')return '<label class="field-label"><span>'+label+'</span><input name="'+name+'" type="checkbox" '+((row?!!val:['active','visible'].includes(name))?'checked':'')+'></label>';if(type==='textarea')return '<label class="field-label full">'+label+'<textarea class="control" name="'+name+'">'+esc(val||'')+'</textarea></label>';return '<label class="field-label">'+label+'<input class="control" name="'+name+'" type="'+type+'" value="'+esc(type==='datetime-local'&&val?String(val).slice(0,16):(val??''))+'" '+(required?'required':'')+'></label>'}).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>'+(row?'Edit ':'Add ')+s.title+'</h2><button class="secondary" id="close-modal">Close</button></div><form id="record-form"><div class="form-grid">'+fields+'</div><div class="modal-actions"><button type="button" class="secondary" id="cancel-modal">Cancel</button><button class="primary">Save</button></div></form></div></div>';const close=()=>$('#modal-root').innerHTML='';$('#close-modal').onclick=close;$('#cancel-modal').onclick=close;$('#record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const [k,v] of fd.entries()){const f=s.fields.find(x=>x[0]===k);payload[k]=f?.[2]==='number'?(v===''?null:Number(v)):f?.[2]==='datetime-local'?(v?new Date(v).toISOString():null):v}for(const [k,l,t] of s.fields)if(t==='checkbox')payload[k]=e.target.elements[k].checked;if(row?.id)payload.id=row.id;try{const {error}=row?await db.from(s.table).update(payload).eq('id',row.id):await db.from(s.table).insert(payload);if(error)throw error;close();toast('Saved successfully');await renderCrud(key)}catch(err){showError(err)}}}
 async function reports(){
  const [orders,items,expenses,products,capital,purchases]=await Promise.all([
-  dashboardRows('orders','id,order_number,status,total,created_at,discount_amount,payment_method,amount_collected,settlement_status'),
-  dashboardRows('order_items','order_id,product_id,quantity,unit_price,unit_cost,returned_quantity,line_total'),
+  dashboardRows('orders','id,order_number,status,total,created_at,discount_amount,payment_method,amount_collected,settlement_status,shipping_cost,customer_shipping_charge,gift_cost,packaging_cost'),
+  dashboardRows('order_items','order_id,product_id,product_name,quantity,unit_price,unit_cost,returned_quantity,line_total'),
   dashboardRows('business_expenses','amount,expense_date,category,description,payment_status'),
   dashboardRows('products','id,name,stock,avg_cost'),
   dashboardRows('capital_transactions','transaction_date,type,amount,notes'),
   dashboardRows('purchases','paid,purchase_date')
  ]);
  const months={};
- const ensure=m=>months[m]??={orders:0,revenue:0,cogs:0,gross:0,expenses:0,net:0,units:0};
+ const ensure=m=>months[m]??={orders:0,revenue:0,cogs:0,gross:0,shipping_margin:0,expenses:0,net:0,units:0};
  const delivered=orders.filter(o=>String(o.status||'').toLowerCase()==='delivered');
  for(const o of delivered){
   const month=(o.created_at||'').slice(0,7);if(!month)continue;
   const m=ensure(month),oi=items.filter(i=>i.order_id===o.id);
-  const revenue=oi.reduce((a,i)=>a+(Number(i.quantity)||0)*(Number(i.unit_price)||0),0)-(Number(o.discount_amount)||0);
-  const cogs=oi.reduce((a,i)=>a+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0))*(Number(i.unit_cost)||0),0);
-  m.orders++;m.revenue+=revenue;m.cogs+=cogs;m.gross+=revenue-cogs;
-  m.units+=oi.reduce((a,i)=>a+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0)),0);
+  const productRevenue=oi.reduce((sum,i)=>sum+(Number(i.quantity)||0)*(Number(i.unit_price)||0),0)-(Number(o.discount_amount)||0);
+  const cogs=oi.reduce((sum,i)=>sum+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0))*(Number(i.unit_cost)||0),0);
+  const shippingMargin=(Number(o.customer_shipping_charge)||0)-(Number(o.shipping_cost)||0)-(Number(o.gift_cost)||0)-(Number(o.packaging_cost)||0);
+  m.orders++;m.revenue+=productRevenue+(Number(o.customer_shipping_charge)||0);m.cogs+=cogs;m.gross+=productRevenue-cogs;m.shipping_margin+=shippingMargin;
+  m.units+=oi.reduce((sum,i)=>sum+Math.max(0,(Number(i.quantity)||0)-(Number(i.returned_quantity)||0)),0);
  }
  for(const e of expenses){const month=(e.expense_date||'').slice(0,7);if(month)ensure(month).expenses+=Number(e.amount)||0}
- for(const m of Object.values(months))m.net=m.gross-m.expenses;
+ for(const m of Object.values(months))m.net=m.gross+m.shipping_margin-m.expenses;
  const rows=Object.keys(months).sort().reverse().map(month=>({month,...Object.fromEntries(Object.entries(months[month]).map(([k,v])=>[k,Math.round(v*100)/100]))}));
  const sum=k=>rows.reduce((a,r)=>a+(Number(r[k])||0),0);
  const inventory=products.reduce((a,p)=>a+(Number(p.stock)||0)*(Number(p.avg_cost)||0),0);
@@ -297,11 +316,12 @@ async function reports(){
  const capitalOut=capital.filter(x=>x.type==='Owner Withdrawal').reduce((a,x)=>a+(Number(x.amount)||0),0);
  const cashBalance=capitalIn-capitalOut+cashIn-purchasesPaid-allExpenses;
  const capitalBalance=capitalIn-capitalOut;
- const cards=[['Delivered revenue',sum('revenue')],['Cost of goods sold',sum('cogs')],['Gross profit',sum('gross')],['Operating expenses',sum('expenses')],['Net profit',sum('net')],['Inventory value',inventory],['Available cash',cashBalance],['Owner capital',capitalBalance]];
- $('#view').innerHTML='<div class="section-head"><div><h2>Financial performance</h2><div class="muted">Delivered orders only. COGS uses the unit-cost snapshot stored on each order item, adjusted for returned quantities.</div></div><button class="secondary" id="export-monthly">Export monthly CSV</button></div><div class="stats dashboard-stats">'+cards.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+money(x[1])+'</strong></article>').join('')+'</div><div class="section-head"><h2>Monthly performance</h2></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Delivered orders</th><th>Units sold</th><th>Revenue</th><th>COGS</th><th>Gross profit</th><th>Expenses</th><th>Net profit</th></tr></thead><tbody>'+(rows.map(r=>'<tr><td>'+r.month+'</td><td>'+r.orders+'</td><td>'+r.units+'</td><td>'+money(r.revenue)+'</td><td>'+money(r.cogs)+'</td><td>'+money(r.gross)+'</td><td>'+money(r.expenses)+'</td><td>'+money(r.net)+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No delivered orders or expenses recorded yet.</td></tr>')+'</tbody></table></div><div class="section-head"><h2>Export business records</h2></div><div class="module-grid">'+['products','suppliers','purchases','purchase_items','supplier_payments','orders','order_items','business_expenses','returns','stock_adjustments','stock_movements','capital_transactions','cash_transactions'].map(t=>'<article class="module-card"><h3>'+t.replaceAll('_',' ')+'</h3><p>Download the current table as CSV for Excel.</p><button class="secondary" data-export="'+t+'">Download CSV</button></article>').join('')+'</div>';
+ const cards=[['Delivered revenue',sum('revenue')],['Cost of goods sold',sum('cogs')],['Gross profit',sum('gross')],['Shipping / order margin',sum('shipping_margin')],['Operating expenses',sum('expenses')],['Net profit',sum('net')],['Inventory value',inventory],['Available cash',cashBalance],['Owner capital',capitalBalance]];
+ $('#view').innerHTML='<div class="section-head"><div><h2>Financial performance</h2><div class="muted">Delivered orders only. COGS uses each order item’s saved unit-cost snapshot and excludes returned quantities. Net profit includes shipping margin and order-level gift / packaging costs.</div></div><button class="secondary" id="export-monthly">Export monthly CSV</button></div><div class="stats dashboard-stats">'+cards.map((x,i)=>'<article class="stat stat-'+i+'"><span>'+x[0]+'</span><strong>'+money(x[1])+'</strong></article>').join('')+'</div><div class="section-head"><h2>Monthly performance</h2></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Delivered orders</th><th>Units sold</th><th>Revenue</th><th>COGS</th><th>Gross profit</th><th>Shipping / order margin</th><th>Expenses</th><th>Net profit</th></tr></thead><tbody>'+(rows.map(r=>'<tr><td>'+r.month+'</td><td>'+r.orders+'</td><td>'+r.units+'</td><td>'+money(r.revenue)+'</td><td>'+money(r.cogs)+'</td><td>'+money(r.gross)+'</td><td>'+money(r.shipping_margin)+'</td><td>'+money(r.expenses)+'</td><td>'+money(r.net)+'</td></tr>').join('')||'<tr><td colspan="9" class="empty">No delivered orders or expenses recorded yet.</td></tr>')+'</tbody></table></div><div class="section-head"><h2>Export business records</h2></div><div class="module-grid">'+['products','suppliers','purchases','purchase_items','supplier_payments','orders','order_items','business_expenses','returns','stock_adjustments','stock_movements','capital_transactions','cash_transactions'].map(t=>'<article class="module-card"><h3>'+t.replaceAll('_',' ')+'</h3><p>Download the current table as CSV for Excel.</p><button class="secondary" data-export="'+t+'">Download CSV</button></article>').join('')+'</div>';
  $('#export-monthly').onclick=()=>csv('juwairia-monthly-performance',rows);
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=async()=>{try{const data=await dashboardRows(b.dataset.export,'*',1000);csv(b.dataset.export,data)}catch(err){showError(err)}});
 }
+
 function csv(name,rows){if(!rows.length){toast('No data to export');return}const keys=Object.keys(rows[0]);const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const text=[keys.map(quote).join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();URL.revokeObjectURL(a.href)}
 async function settings(){const {data,error}=await db.from('business_settings').select('*').order('group_name').order('sort_order');if(error)throw error;const groups=[...new Set((data||[]).map(x=>x.group_name))];$('#view').innerHTML='<div class="help">Dropdown changes are shared across the business forms. Existing transaction history is preserved; values already used in records should be deactivated rather than deleted.</div><div class="grid-2">'+groups.map(g=>'<section class="panel"><div class="section-head"><h2>'+esc(g)+'</h2><button class="secondary" data-add-setting="'+esc(g)+'">＋ Add</button></div>'+data.filter(x=>x.group_name===g).map(x=>'<div class="toolbar"><span>'+esc(x.value)+'</span><span class="pill">'+(x.active?'Active':'Inactive')+'</span><button class="secondary" data-toggle-setting="'+x.id+'">'+(x.active?'Disable':'Enable')+'</button></div>').join('')+'</section>').join('')+'</div>';document.querySelectorAll('[data-add-setting]').forEach(b=>b.onclick=async()=>{const value=prompt('New '+b.dataset.addSetting+' value');if(!value)return;const {error}=await db.from('business_settings').insert({group_name:b.dataset.addSetting,value:value.trim(),active:true});if(error)showError(error);else settings()});document.querySelectorAll('[data-toggle-setting]').forEach(b=>b.onclick=async()=>{const row=data.find(x=>String(x.id)===b.dataset.toggleSetting);const {error}=await db.from('business_settings').update({active:!row.active}).eq('id',row.id);if(error)showError(error);else settings()})}
 async function catalog(){await renderCrud('products');const help=document.createElement('div');help.className='help';help.textContent='Store catalog uses the shared products table. Product names, descriptions, categories, prices, primary image URL and visibility are shared with the storefront. Stock is intentionally not editable here; inventory movements must update it through purchasing, sales, returns or adjustments.';$('#view').prepend(help)}
