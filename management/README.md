@@ -1,25 +1,40 @@
-# JUWAIRIA Management Portal
+# JUWAIRIA Accessories Manager
 
-A standalone management interface inside the repository at `/management/`. It shares the existing Supabase project with the storefront but does not change the storefront's visual design.
+A separate management workspace at `/management/`. It uses the existing Supabase project and does not change the storefront UI or storefront files.
 
 ## Open locally
-Serve the repository root over HTTP (not file://), then open `/management/`.
+1. Pull the latest `backend-admin-foundation` branch.
+2. From the repository root run `python -m http.server 8000`.
+3. Open `http://localhost:8000/management/`.
 
 ## Required setup
-1. In the Supabase SQL Editor, review and run `supabase/management-schema.sql`.
-2. Confirm the existing administrator account has a matching `public.profiles` row with `role = 'admin'`.
-3. Keep `js/supabase-config.js` limited to the project URL and publishable anon key. Never put a service_role key in browser code.
-4. Test with a non-production account before entering real transactions.
+- Run `supabase/management-schema.sql` in the Supabase SQL Editor.
+- Sign in with a Supabase Auth user whose `public.profiles.role` is `admin`.
+- `js/supabase-config.js` contains only the public project URL and publishable anon key. Never put a service_role key in browser code.
+- The portal enforces the existing Supabase Row Level Security. It intentionally does not bypass administrator authentication.
 
-## Current implementation stage
-- Separate management shell with Supabase email/password sign-in and `profiles.role = admin` enforcement.
-- Business and website management navigation.
-- Dashboard counts, Products and Suppliers screens, Expenses and Capital records, CSV export and business dropdown settings.
-- Storefront order list, manual order creation through the existing transactional checkout RPC, order status updates and COD courier/settlement fields.
-- Collection creation and product assignment; media upload to the existing public product-images bucket.
-- Purchase posting RPC with weighted-average costing and stock movement; supplier payments and cash ledger entries; transactional return/refund and restocking workflow; transactional stock adjustments.
-- Content-only CMS record editor foundation. Existing storefront sections still need their exact content keys mapped before edits can publish to the live storefront.
-- Remaining work: full COGS/profit and cash reconciliation, multi-line purchase entry, product multi-image galleries, exact CMS content-key mapping to the storefront, and end-to-end storefront publishing. CMS entries are stored in the management database but do not automatically alter hard-coded storefront sections yet. Do not use this as a live accounting system until the remaining workflows and calculations are implemented and tested. Authentication is required; the portal intentionally does not bypass Supabase Row Level Security.
+## Included in this build
+- Responsive management shell, navigation, sign-in, admin-role verification and live Supabase connection.
+- Dashboard KPIs, inventory alerts, pending COD alert and cash snapshot.
+- Products: catalog, add/edit, stock thresholds and opening stock ledger entry.
+- Suppliers: directory and purchase / payment totals.
+- Purchases: purchase posting through `post_business_purchase`, including weighted-average cost and stock movement.
+- Orders: order list, secure manual order creation through `place_order`, order detail review, fulfillment status and COD settlement updates.
+- Expenses: add/list/delete and cash-ledger entry.
+- Returns: return posting through `post_business_return`, linked to an original order item, with optional restocking and refund status.
+- Stock adjustments: transactional posting through `post_stock_adjustment`.
+- COD tracking, owner capital transactions, monthly reports, CSV exports and editable dropdown settings.
+
+## Known workflow limits in this first build
+- A purchase form currently posts one product line per purchase. Multi-line purchase editing and safe purchase reversal/deletion still need to be added.
+- Order creation currently adds one product line. Adding/removing multiple lines inside an existing order and a full edit form for every order cost field remain follow-up work.
+- Returns are linked to an original order item so the system can validate returned quantity; standalone unlinked product returns are not enabled.
+- Dashboard/report profit calculations use the stored order item cost snapshots and current expense records. Reconcile against source records before using as formal accounts.
+- The storefront still owns its current public layout and checkout flow; this portal does not alter its design.
 
 ## Accounting safeguards
-Inventory purchases are inventory assets, not operating expenses. Pending COD is a receivable, not available cash. The existing storefront checkout currently decrements stock in `place_order()`; do not add a second stock deduction trigger until the checkout function is updated to post the same stock ledger transaction atomically.
+- Inventory purchases are inventory assets, not operating expenses.
+- Pending COD is a receivable, not available cash.
+- Purchase posting, returns and stock adjustments use transactional database functions.
+- The storefront checkout already reduces stock in `place_order()`; do not add a second stock deduction trigger.
+- Cash-ledger entries are recorded for purchase payments, expenses, owner capital and order collections.
