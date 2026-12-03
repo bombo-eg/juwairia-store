@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b4d"><title>JUWAIRIA — Accessories Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script>
+</head>
+<body>
+<div id="login-screen" class="login-screen hidden">
+  <div class="login-card"><div class="brand-mark">J</div><p class="eyebrow">JUWAIRIA / MANAGEMENT</p><h1>Welcome back.</h1><p class="muted">Sign in with your administrator account to continue.</p>
+  <form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn primary full" type="submit">Sign in <span>→</span></button><p id="login-error" class="error-text"></p></form></div>
+</div>
+<div id="app" class="app-shell hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">J</div><div><strong>JUWAIRIA</strong><small>ACCESSORIES MANAGER</small></div><button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close menu">×</button></div>
+    <div class="workspace"><span class="workspace-dot"></span><span>Business workspace</span><span class="workspace-tag">LIVE</span></div>
+    <nav id="navigation">
+      <button class="nav-link active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+      <div class="nav-label">CATALOG</div>
+      <button class="nav-link" data-page="products"><span class="nav-icon">▦</span>Products</button>
+      <button class="nav-link" data-page="suppliers"><span class="nav-icon">♧</span>Suppliers</button>
+      <div class="nav-label">DAILY ENTRY</div>
+      <button class="nav-link" data-page="purchases"><span class="nav-icon">⇣</span>Purchases</button>
+      <button class="nav-link" data-page="orders"><span class="nav-icon">▤</span>Orders</button>
+      <button class="nav-link" data-page="expenses"><span class="nav-icon">↗</span>Expenses</button>
+      <button class="nav-link" data-page="returns"><span class="nav-icon">↶</span>Returns</button>
+      <button class="nav-link" data-page="adjustments"><span class="nav-icon">⇄</span>Stock adjustments</button>
+      <div class="nav-label">MONEY</div>
+      <button class="nav-link" data-page="cod"><span class="nav-icon">◷</span>COD tracking</button>
+      <button class="nav-link" data-page="capital"><span class="nav-icon">◈</span>Capital</button>
+      <button class="nav-link" data-page="reports"><span class="nav-icon">▥</span>Reports</button>
+      <div class="nav-label">SYSTEM</div>
+      <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="user-avatar">A</div><div class="user-meta"><strong id="user-email">Administrator</strong><small>Admin access</small></div><button id="sign-out" class="icon-btn" title="Sign out">↗</button></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="top-left"><button id="menu-toggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="breadcrumb">JUWAIRIA <span>/</span> <b id="crumb">Dashboard</b></div></div><div class="top-actions"><span class="live-indicator"><i></i> Connected</span><button id="refresh" class="icon-btn" title="Refresh data">↻</button><div class="date-chip" id="today-chip"></div></div></header>
+    <section id="page-content" class="page-content"><div class="loading-state"><div class="spinner"></div><span>Loading your workspace…</span></div></section>
+    <footer class="footer">JUWAIRIA Management <span>•</span> Private business workspace</footer>
+  </main>
+</div>
+<div id="modal-root"></div><div id="toast-root" class="toast-root"></div>
+<script src="app.js"></script>
+</body></html>
