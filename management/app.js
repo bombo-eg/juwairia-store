@@ -62,7 +62,7 @@ formField("Type","type","Damage",null,{items:["Damage","Gift","Adjustment","Gift
 formField("Notes","notes","","textarea",null,true);
 modal("Save Stock Adjustment",'<div class="form-grid">'+html+'</div><p class="field-hint">Damage and Gift reduce stock. Gift Return adds stock back. Choose a direction only for a manual Adjustment.</p>',"Save Adjustment");
 const typeSelect=$('[name="type"]'),directionField=$("#adjustment-direction-field"),directionSelect=$('[name="direction"]');
-const syncDirection=()=>{const manual=typeSelect.value==="Adjustment";directionField.hidden=!manual;directionSelect.required=manual};
+const syncDirection=()=>{const manual=typeSelect.value==="Adjustment";directionField.hidden=!manual;directionField.style.display=manual?"grid":"none";directionSelect.required=manual};
 typeSelect.onchange=syncDirection;syncDirection();
 $("#modal-form").onsubmit=async e=>{
 e.preventDefault();
