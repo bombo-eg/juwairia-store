@@ -237,3 +237,50 @@ td{font-size:15px;padding:14px 15px}
   .field label,.login-card label{font-size:15px}
   .field input,.field select,.field textarea{font-size:16px}
 }
+
+
+/* Accessibility: stronger text contrast across the admin */
+:root{
+  --ink:#201a15;
+  --muted:#51483f;
+}
+body{color:#201a15}
+.page-sub,.panel-note,.stat-foot,.field-hint,.secondary-cell,
+.mini-row,.footer,.breadcrumb,.live-indicator,.date-chip,
+.empty-state,.loading-state,.muted{
+  color:#51483f!important;
+}
+.eyebrow,.stat-top,.nav-label,.workspace-tag{
+  color:#69543a!important;
+}
+.nav-label{color:#c6b49d!important}
+.workspace,.nav-link,.user-meta small{color:#e4dbcf}
+.breadcrumb{color:#62574c}
+.breadcrumb span{color:#8b7e70}
+.breadcrumb b{color:#292019}
+.panel-title,.page-title,.modal-head h2,.login-card h1,
+.primary-cell,.money,.mini-row strong,.report-total{
+  color:#241b14!important;
+}
+th{color:#5c5045}
+td{color:#40362d}
+.secondary-cell{color:#62574c!important}
+.field label,.login-card label{color:#40352b}
+.field input,.field select,.field textarea,.search,
+.filters input,.filters select,.inline-add input{
+  color:#292019;
+}
+input::placeholder,textarea::placeholder,.search::placeholder{
+  color:#6b6258!important;opacity:1;
+}
+.btn.soft{color:#403326}
+.text-link{color:#765126}
+.badge.gray{background:#e9e5df;color:#51483f}
+.badge.blue{background:#eee6d9;color:#654a29}
+.setting-chip{color:#514438}
+.tab{color:#62574c}
+.footer{color:#62584e}
+@media(max-width:760px){
+  .page-sub,.panel-note,.stat-foot,.field-hint,.secondary-cell,
+  .footer,.breadcrumb,.muted{color:#51483f!important}
+}
