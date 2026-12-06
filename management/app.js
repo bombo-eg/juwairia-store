@@ -50,33 +50,33 @@ async function loadAdjustments(){
 const [rows,products]=await Promise.all([query("stock_adjustments"),query("products")]);
 const productName=id=>products.find(p=>String(p.id)===String(id))?.name||"—";
 const body=rows.map(r=>'<tr><td>'+date(r.adjustment_date)+'</td><td class="primary-cell">'+esc(productName(r.product_id))+'</td><td>'+esc(r.type)+'</td><td>'+(r.direction==="in"?num(r.quantity):"—")+'</td><td>'+(r.direction==="out"?num(r.quantity):"—")+'</td><td>'+esc(r.notes||"—")+'</td></tr>');
-const history=panel("Adjustment history",'<div class="panel-body flush">'+table(["Date","Product","Type","Qty In","Qty Out","Notes"],body,"No stock adjustments have been recorded yet.")+'</div>',rows.length+" recorded stock movements");
-$("#page-content").innerHTML=head("Stock Adjustments","Log damage, gifts-from-stock, or manual corrections. These changes update inventory automatically.",'<button class="btn primary" id="add-adjustment" '+(!products.length?'disabled':'')+'>＋ Add adjustment</button>')+history;
-$("#add-adjustment").onclick=()=>{
-const productOptions=products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+num(p.stock)+' in stock</option>').join("");
-const html=formField("Date","adjustment_date",today(),"date")+
+const form='<form id="adjustment-form" class="panel-body"><div class="form-grid">'+
+formField("Date","adjustment_date",today(),"date")+
 formField("Type","type","Damage",null,{items:["Damage","Gift","Adjustment","Gift Return"]})+
-'<div class="field"><label>Product</label><select name="product_id" required>'+productOptions+'</select></div>'+
-'<div class="field"><label>Quantity</label><input name="quantity" type="number" min="1" step="1" value="1" required></div>'+
+'<div class="field"><label>Product</label><select name="product_id" required>'+products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+num(p.stock)+' in stock</option>').join("")+'</select></div>'+
+'<div class="field"><label>Quantity</label><input name="quantity" type="number" min="1" max="100000" step="1" value="1" required></div>'+
 '<div class="field full" id="adjustment-direction-field" hidden><label>Adjustment direction</label><select name="direction"><option value="in">Stock In — increase quantity</option><option value="out">Stock Out — decrease quantity</option></select><small class="field-hint">Choose whether this manual correction adds or removes stock.</small></div>'+
-formField("Notes","notes","","textarea",null,true);
-modal("Save Stock Adjustment",'<div class="form-grid">'+html+'</div><p class="field-hint">Damage and Gift reduce stock. Gift Return adds stock back. Choose a direction only for a manual Adjustment.</p>',"Save Adjustment");
+formField("Notes","notes","","textarea",null,true)+
+'</div><div class="form-actions"><button class="btn primary" type="submit" '+(!products.length?'disabled':'')+'>Save Adjustment</button></div></form>';
+const entry=panel("New stock adjustment",form,"Record damage, gifts-from-stock, returns, or a manual correction.");
+const history=panel("Adjustment history",'<div class="panel-body flush">'+table(["Date","Product","Type","Qty In","Qty Out","Notes"],body,"No stock adjustments have been recorded yet.")+'</div>',rows.length+" recorded stock movements");
+$("#page-content").innerHTML=head("Stock Adjustments","Log damage, gifts-from-stock, or manual corrections. These changes update inventory automatically.")+entry+history;
 const typeSelect=$('[name="type"]'),directionField=$("#adjustment-direction-field"),directionSelect=$('[name="direction"]');
-const syncDirection=()=>{const manual=typeSelect.value==="Adjustment";directionField.hidden=!manual;directionField.style.display=manual?"grid":"none";directionSelect.required=manual};
+const syncDirection=()=>{const manual=typeSelect.value==="Adjustment";directionField.hidden=!manual;directionField.style.display=manual?"block":"none";directionSelect.required=manual};
 typeSelect.onchange=syncDirection;syncDirection();
-$("#modal-form").onsubmit=async e=>{
+$("#adjustment-form").onsubmit=async e=>{
 e.preventDefault();
 try{
 const d=formData(e.target),quantity=Number(d.quantity);
-if(!Number.isInteger(quantity)||quantity<1)throw new Error("Quantity must be a whole number greater than zero.");
+if(!Number.isInteger(quantity)||quantity<1||quantity>100000)throw new Error("Quantity must be a whole number between 1 and 100000.");
 if(!d.product_id)throw new Error("Choose a product.");
 const direction=d.type==="Damage"||d.type==="Gift"?"out":d.type==="Gift Return"?"in":d.direction;
 if(!direction)throw new Error("Choose whether the manual adjustment is stock in or stock out.");
 const {error}=await sb.rpc("post_stock_adjustment",{p_product_id:Number(d.product_id),p_adjustment_date:d.adjustment_date,p_type:d.type,p_quantity:quantity,p_direction:direction,p_notes:d.notes});
 if(error)throw error;
-closeModal();toast("Stock adjustment saved and inventory updated.");loadAdjustments();
+toast("Stock adjustment saved and inventory updated.");
+await loadAdjustments();
 }catch(x){err(x)}
-};
 };
 }
 async function loadReturns(){const [rows,products]=await Promise.all([query("returns"),query("products")]);const body=rows.map(r=>'<tr><td>'+date(r.return_date)+'</td><td>'+esc(products.find(p=>p.id===r.product_id)?.name||"—")+'</td><td>'+r.quantity+'</td><td>'+esc(r.reason||"—")+'</td><td>'+money(r.refund_amount)+'</td><td>'+statusBadge(r.restocked?"Yes":"No")+'</td><td>'+statusBadge(r.refund_status)+'</td></tr>');$("#page-content").innerHTML=head("Returns","Set Restocked to Yes to automatically add the quantity back into inventory.",'<button class="btn primary" id="add-return">＋ Add return</button>')+panel("Return log",'<div class="panel-body flush">'+table(["Date","Product","Qty","Reason","Refund","Restocked","Refund status"],body)+'</div>',rows.length+" returns");$("#add-return").onclick=()=>returnModal(products)}
