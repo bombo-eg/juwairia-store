@@ -157,3 +157,83 @@ tbody tr:hover{background:#fcfaf7}
 #adjustment-form [name="quantity"]{font-variant-numeric:tabular-nums}
 #adjustment-form #adjustment-direction-field[hidden]{display:none!important}
 @media(max-width:760px){#adjustment-form .form-actions .btn{width:100%}}
+
+
+/* Accessibility: larger, clearer typography throughout the admin */
+body,
+button,input,select,textarea{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{font-size:16px;line-height:1.6;color:#241f1a}
+.sidebar{font-size:16px}
+.brand strong{font-family:Arial,Helvetica,sans-serif!important;font-size:17px;letter-spacing:.12em}
+.brand small{font-size:12px;letter-spacing:.1em}
+.workspace{font-size:14px;line-height:1.5}
+.workspace-tag{font-size:12px}
+.nav-label{font-size:12px;letter-spacing:.12em}
+.nav-link{font-size:16px;line-height:1.45;padding:13px 12px}
+.nav-icon{font-size:19px}
+.user-meta strong{font-size:14px}
+.user-meta small{font-size:13px}
+.breadcrumb{font-size:13px}
+.breadcrumb b{font-size:15px}
+.live-indicator,.date-chip{font-size:14px}
+.page-content{line-height:1.6}
+.eyebrow{font-size:12px;letter-spacing:.14em}
+.page-title{font-family:Arial,Helvetica,sans-serif!important;font-size:34px;line-height:1.2;letter-spacing:-.02em}
+.page-sub{font-size:16px;line-height:1.6}
+.btn{font-size:15px;line-height:1.4;padding:12px 17px}
+.btn.small{font-size:14px}
+.stat-top{font-size:13px;letter-spacing:.04em}
+.stat-value{font-family:Arial,Helvetica,sans-serif!important;font-size:28px;line-height:1.25;letter-spacing:-.02em}
+.stat-foot{font-size:13px;line-height:1.5}
+.panel-title{font-family:Arial,Helvetica,sans-serif!important;font-size:17px;line-height:1.4}
+.panel-note{font-size:14px;line-height:1.5}
+.search,.filters select,.filters input{font-size:15px;padding:12px 13px;min-height:46px}
+table{font-size:15px;line-height:1.55}
+th{font-size:12px;letter-spacing:.07em;padding:14px 15px}
+td{font-size:15px;padding:14px 15px}
+.primary-cell{font-size:15px}
+.secondary-cell{font-size:13px}
+.badge{font-size:13px;padding:5px 10px}
+.text-link{font-size:14px;padding:7px}
+.empty-state,.loading-state{font-size:15px;line-height:1.6}
+.filters select,.filters input{font-size:15px}
+.alert{font-size:15px;line-height:1.6;padding:15px 17px}
+.quick-action{font-size:15px;line-height:1.5;padding:17px}
+.quick-action b{font-size:22px}
+.field{margin-bottom:18px}
+.field label,.login-card label{font-size:15px;line-height:1.5}
+.field input,.field select,.field textarea,.login-card input{font-size:16px;line-height:1.5;padding:13px 14px;min-height:48px}
+.field textarea{min-height:110px}
+.field-hint{font-size:13px;line-height:1.6}
+.mini-row{font-size:14px;line-height:1.55}
+.setting-chip{font-size:13px;padding:8px 11px}
+.setting-chip button{font-size:17px}
+.inline-add input{font-size:15px;min-height:44px}
+.tab{font-size:14px;padding:11px 14px}
+.modal-head h2{font-family:Arial,Helvetica,sans-serif!important;font-size:21px}
+.modal-head{padding:22px 24px}
+.modal-body{font-size:16px}
+.modal-foot .btn{font-size:15px}
+.toast{font-size:15px;line-height:1.5}
+.footer{font-size:13px}
+.login-card h1{font-family:Arial,Helvetica,sans-serif!important;font-size:34px}
+.login-card .muted{font-size:15px;line-height:1.6}
+.error-text,.error-panel{font-size:14px;line-height:1.6}
+@media(max-width:760px){
+  .page-title{font-size:29px}
+  .page-sub{font-size:15px}
+  .nav-link{font-size:16px;padding:14px 12px}
+  .stat-top{font-size:12px}
+  .stat-value{font-size:23px}
+  table{font-size:14px}
+  th{font-size:12px}
+  td{font-size:14px;padding:13px 12px}
+  .field label,.login-card label{font-size:15px}
+  .field input,.field select,.field textarea{font-size:16px}
+}
