@@ -89,9 +89,14 @@ e.preventDefault();
 try{
 const d=formData(e.target),amount=Number(d.amount);
 if(!Number.isFinite(amount)||amount<=0)throw new Error("Enter an amount greater than zero.");
+if(!d.date)throw new Error("Choose the transaction date.");
+if(!["Initial Capital","Additional Capital","Owner Withdrawal"].includes(d.type))throw new Error("Choose a valid capital transaction type.");
 const row=await save("capital_transactions",{transaction_date:d.date,type:d.type,amount,notes:d.notes||""});
-const {error}=await sb.from("cash_transactions").insert({transaction_date:d.date,direction:d.type==="Owner Withdrawal"?"out":"in",source_type:"capital",source_id:String(row.id),amount,payment_method:"Cash",notes:d.type});
-if(error)throw error;
+const cashResult=await sb.from("cash_transactions").insert({transaction_date:d.date,direction:d.type==="Owner Withdrawal"?"out":"in",source_type:"capital",source_id:String(row.id),amount,payment_method:"Cash",notes:d.type});
+if(cashResult.error){
+await sb.from("capital_transactions").delete().eq("id",row.id);
+throw cashResult.error;
+}
 toast("Capital transaction saved.");
 await loadCapital();
 }catch(x){err(x)}
