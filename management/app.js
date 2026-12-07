@@ -24,8 +24,8 @@ function closeModal(){$("#modal-root").innerHTML=""}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 function csv(name,rows){if(!rows.length)return toast("There is no data to export.","error");const keys=Object.keys(rows[0]);const content=[keys.join(","),...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8"}));a.download=name+".csv";a.click();URL.revokeObjectURL(a.href)}
 async function loadDashboard(){
-const [allProducts,allOrders,allExpenses,allCapital,allReturns,allCash]=await Promise.all([
-query("products"),query("orders"),query("business_expenses"),query("capital_transactions"),query("returns"),query("cash_transactions")
+const [allProducts,allOrders,allExpenses,allCapital,allReturns,allCash,allItems]=await Promise.all([
+query("products"),query("orders"),query("business_expenses"),query("capital_transactions"),query("returns"),query("cash_transactions"),query("order_items")
 ]);
 const period=state.period||"month";
 const now=new Date();
@@ -43,7 +43,8 @@ const inv=allProducts.reduce((a,p)=>a+Number(p.stock||0)*Number(p.avg_cost||0),0
 const pending=allOrders.filter(o=>o.payment_method==="cod"&&!["cancelled","returned"].includes(o.status)).reduce((a,o)=>a+Math.max(0,Number(o.total||0)-Number(o.amount_collected||0)),0);
 const cap=allCapital.reduce((a,c)=>a+(c.type==="Owner Withdrawal"?-1:1)*Number(c.amount||0),0);
 const cash=allCash.reduce((a,t)=>a+(t.direction==="in"?1:-1)*Number(t.amount||0),0);
-const cogs=delivered.reduce((a,o)=>a+Number(o.cogs_total||0),0);
+const deliveredIds=new Set(delivered.map(o=>String(o.id)));
+const cogs=allItems.filter(i=>deliveredIds.has(String(i.order_id))).reduce((a,i)=>a+Number(i.unit_cost||0)*Number(i.quantity||0),0);
 const gross=sales-cogs,net=gross-expenseTotal;
 const low=allProducts.filter(p=>Number(p.stock||0)<=Number(p.reorder_level||0));
 const periodLabel={month:"This month",week:"This week",year:"This year",all:"All time"}[period];
