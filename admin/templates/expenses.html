@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Expenses</div>
+    <div class="page-sub">General business costs (ads, salaries, packaging). Order-level costs go on the order itself.</div>
+  </div>
+  <a class="btn" href="{{ url_for('expense_form') }}">+ Add Expense</a>
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Payment</th><th></th></tr>
+{% for e in expenses %}
+<tr>
+  <td>{{ e.date }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td>
+  <td>{{ e.amount }}</td><td>{{ e.payment_method }}</td>
+  <td>
+    <form method="post" action="{{ url_for('expense_delete', eid=e.id) }}" onsubmit="return confirm('Delete?')">
+      <button class="link" style="background:none;border:none;color:var(--red);cursor:pointer;padding:0;">Delete</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

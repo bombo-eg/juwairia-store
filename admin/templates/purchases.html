@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Purchases</div>
+    <div class="page-sub">Record every purchase from suppliers. Stock & cost update automatically.</div>
+  </div>
+  <a class="btn" href="{{ url_for('purchase_form') }}">+ Add Purchase</a>
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Date</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Unit Cost</th><th>Total</th><th>Payment</th><th></th></tr>
+{% for p in purchases %}
+<tr>
+  <td>{{ p.date }}</td><td>{{ p.supplier_name }}</td><td>{{ p.product_name }}</td>
+  <td>{{ p.quantity }}</td><td>{{ p.unit_cost }}</td><td>{{ (p.quantity*p.unit_cost)|round(2) }}</td>
+  <td>{{ p.payment_status }}</td>
+  <td>
+    <form style="display:inline" method="post" action="{{ url_for('purchase_delete', pid=p.id) }}" onsubmit="return confirm('Delete this purchase?')">
+      <button class="link" style="background:none;border:none;color:var(--red);cursor:pointer;padding:0;">Delete</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

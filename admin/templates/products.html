@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Products</div>
+    <div class="page-sub">Stock and cost are calculated automatically from purchases and sales.</div>
+  </div>
+  <a class="btn" href="{{ url_for('product_form') }}">+ Add Product</a>
+</div>
+
+<div class="table-wrap">
+<table>
+<tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Avg Cost</th><th>Inventory Value</th><th>Status</th><th></th></tr>
+{% for p in products %}
+<tr>
+  <td>{{ p.name }}</td>
+  <td>{{ p.category }}</td>
+  <td>{{ p.selling_price }}</td>
+  <td>{{ p.current_stock }}</td>
+  <td>{{ p.wtd_avg_cost }}</td>
+  <td>{{ p.inventory_value }}</td>
+  <td>
+    {% if p.stock_status == 'OUT OF STOCK' %}<span class="badge badge-red">Out of Stock</span>
+    {% elif p.stock_status == 'LOW STOCK' %}<span class="badge badge-amber">Low Stock</span>
+    {% else %}<span class="badge badge-green">In Stock</span>{% endif %}
+  </td>
+  <td>
+    <a class="link" href="{{ url_for('product_form', pid=p.id) }}">Edit</a>
+    &nbsp;
+    <form style="display:inline" method="post" action="{{ url_for('product_delete', pid=p.id) }}" onsubmit="return confirm('Delete this product?')">
+      <button class="link" style="background:none;border:none;color:var(--red);cursor:pointer;padding:0;">Delete</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

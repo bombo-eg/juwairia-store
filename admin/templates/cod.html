@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">COD Tracking</div>
+<div class="page-sub">Every Cash-on-Delivery order, pulled automatically from Orders. Update Settlement Status/Date on the order itself.</div>
+<div class="table-wrap">
+<table>
+<tr><th>Date</th><th>Customer</th><th>Shipping Co.</th><th>Amount</th><th>Collected</th><th>Pending</th><th>Status</th><th>Settlement</th></tr>
+{% for o in orders %}
+<tr>
+  <td>{{ o.date }}</td><td>{{ o.customer_name }}</td><td>{{ o.shipping_company }}</td>
+  <td>{{ o.total_order_revenue }}</td><td>{{ o.amount_collected }}</td>
+  <td>{{ o.amount_pending }}</td><td>{{ o.status }}</td>
+  <td>
+    {% if o.settlement_status == 'Collected' %}<span class="badge badge-green">{{ o.settlement_status }}</span>
+    {% else %}<span class="badge badge-amber">{{ o.settlement_status }}</span>{% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">{{ 'Edit' if supplier else 'Add' }} Supplier</div>
+<div class="card" style="max-width:600px;">
+<form method="post">
+  <div class="field"><label>Name</label><input name="name" required value="{{ supplier.name if supplier else '' }}"></div>
+  <div class="field"><label>Phone</label><input name="phone" value="{{ supplier.phone if supplier else '' }}"></div>
+  <div class="field"><label>Address</label><input name="address" value="{{ supplier.address if supplier else '' }}"></div>
+  <div class="field"><label>Notes</label><textarea name="notes" rows="2">{{ supplier.notes if supplier else '' }}</textarea></div>
+  <button class="btn" type="submit">Save Supplier</button>
+  <a class="btn btn-secondary" href="{{ url_for('suppliers_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

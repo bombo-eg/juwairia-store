@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">{{ 'Edit' if product else 'Add' }} Product</div>
+<div class="card" style="max-width:600px;">
+<form method="post">
+  <div class="field"><label>Product Name</label>
+    <input name="name" required value="{{ product.name if product else '' }}"></div>
+  <div class="form-grid">
+    <div class="field"><label>Category</label>
+      <select name="category">
+        {% for c in categories %}<option {{ 'selected' if product and product.category==c }}>{{ c }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label>Supplier</label>
+      <select name="supplier_id">
+        <option value="">—</option>
+        {% for s in suppliers %}<option value="{{ s.id }}" {{ 'selected' if product and product.supplier_id==s.id }}>{{ s.name }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Selling Price (EGP)</label>
+      <input type="number" step="0.01" name="selling_price" value="{{ product.selling_price if product else 0 }}"></div>
+    <div class="field"><label>Reorder Level</label>
+      <input type="number" step="1" name="reorder_level" value="{{ product.reorder_level if product else 0 }}"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Opening Stock</label>
+      <input type="number" step="1" name="opening_stock" value="{{ product.opening_stock if product else 0 }}"></div>
+    <div class="field"><label>Opening Stock Cost/Unit</label>
+      <input type="number" step="0.01" name="opening_stock_cost" value="{{ product.opening_stock_cost if product else 0 }}"></div>
+  </div>
+  <div class="field"><label>Status</label>
+    <select name="status">
+      <option {{ 'selected' if product and product.status=='Active' }}>Active</option>
+      <option {{ 'selected' if product and product.status=='Discontinued' }}>Discontinued</option>
+    </select></div>
+  <button class="btn" type="submit">Save Product</button>
+  <a class="btn btn-secondary" href="{{ url_for('products_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}
