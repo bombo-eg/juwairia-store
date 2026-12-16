@@ -85,6 +85,43 @@ def dashboard():
     )
 
 
+# ---------------------------------------------------------------- Product image storage
+def upload_product_image(upload):
+    if not upload or not upload.filename:
+        return None
+    filename = upload.filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+    ext = os.path.splitext(filename)[1].lower()
+    allowed = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+    if ext not in allowed:
+        raise ValueError("Use a JPG, PNG, or WEBP image.")
+    data = upload.read()
+    if not data or len(data) > 5 * 1024 * 1024:
+        raise ValueError("Image must be smaller than 5 MB.")
+    project_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not project_url or not service_key:
+        raise ValueError("Image upload is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the local .env file.")
+    object_name = uuid.uuid4().hex + ext
+    endpoint = project_url + "/storage/v1/object/product-images/" + object_name
+    req = urllib.request.Request(
+        endpoint, data=data, method="POST",
+        headers={
+            "Authorization": "Bearer " + service_key,
+            "apikey": service_key,
+            "Content-Type": allowed[ext],
+            "x-upsert": "false",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            if response.status not in (200, 201):
+                raise ValueError("Supabase Storage rejected the image.")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(500).decode("utf-8", "replace")
+        raise ValueError("Supabase image upload failed: " + detail)
+    return project_url + "/storage/v1/object/public/product-images/" + object_name
+
+
 # ---------------------------------------------------------------- Products
 @app.route("/products")
 def products_list():
@@ -97,8 +134,14 @@ def product_form(pid=None):
     conn = get_conn()
     product = conn.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone() if pid else None
     if request.method == "POST":
+        try:
+            uploaded_image_url = upload_product_image(request.files.get("image_file"))
+        except ValueError as exc:
+            conn.close()
+            flash(str(exc))
+            return redirect(url_for("product_form", pid=pid) if pid else url_for("product_form"))
         data = (
-            request.form["name"],
+            request.form["name"].strip(),
             request.form.get("category"),
             request.form.get("supplier_id") or None,
             float(request.form.get("selling_price") or 0),
@@ -106,22 +149,32 @@ def product_form(pid=None):
             float(request.form.get("opening_stock_cost") or 0),
             float(request.form.get("reorder_level") or 0),
             request.form.get("status", "Active"),
+            request.form.get("website_category") or None,
+            uploaded_image_url or request.form.get("image_url", "").strip() or None,
+            request.form.get("website_description", "").strip(),
+            request.form.get("is_new_arrival") == "on",
+            request.form.get("is_featured") == "on",
+            request.form.get("website_visible") == "on",
         )
         if pid:
             conn.execute(
                 """UPDATE products SET name=?,category=?,supplier_id=?,selling_price=?,
-                   opening_stock=?,opening_stock_cost=?,reorder_level=?,status=? WHERE id=?""",
+                   opening_stock=?,opening_stock_cost=?,reorder_level=?,status=?,
+                   website_category=?,image_url=?,website_description=?,is_new_arrival=?,
+                   is_featured=?,website_visible=? WHERE id=?""",
                 data + (pid,),
             )
         else:
             conn.execute(
                 """INSERT INTO products (name,category,supplier_id,selling_price,opening_stock,
-                   opening_stock_cost,reorder_level,status) VALUES (?,?,?,?,?,?,?,?)""",
+                   opening_stock_cost,reorder_level,status,website_category,image_url,
+                   website_description,is_new_arrival,is_featured,website_visible)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 data,
             )
         conn.commit()
         conn.close()
-        flash("Product saved.")
+        flash("Product saved. Website visibility and sections updated.")
         return redirect(url_for("products_list"))
     suppliers = conn.execute("SELECT * FROM suppliers ORDER BY name").fetchall()
     conn.close()
@@ -130,6 +183,7 @@ def product_form(pid=None):
         product=product,
         suppliers=suppliers,
         categories=get_list("categories"),
+        website_categories=["Necklaces", "Earrings", "Rings", "Bracelets", "Sets"],
     )
 
 
