@@ -98,7 +98,7 @@ def product_form(pid=None):
     product = conn.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone() if pid else None
     if request.method == "POST":
         data = (
-            request.form["name"],
+            request.form["name"].strip(),
             request.form.get("category"),
             request.form.get("supplier_id") or None,
             float(request.form.get("selling_price") or 0),
@@ -106,22 +106,32 @@ def product_form(pid=None):
             float(request.form.get("opening_stock_cost") or 0),
             float(request.form.get("reorder_level") or 0),
             request.form.get("status", "Active"),
+            request.form.get("website_category") or None,
+            request.form.get("image_url", "").strip() or None,
+            request.form.get("website_description", "").strip(),
+            request.form.get("is_new_arrival") == "on",
+            request.form.get("is_featured") == "on",
+            request.form.get("website_visible") == "on",
         )
         if pid:
             conn.execute(
                 """UPDATE products SET name=?,category=?,supplier_id=?,selling_price=?,
-                   opening_stock=?,opening_stock_cost=?,reorder_level=?,status=? WHERE id=?""",
+                   opening_stock=?,opening_stock_cost=?,reorder_level=?,status=?,
+                   website_category=?,image_url=?,website_description=?,is_new_arrival=?,
+                   is_featured=?,website_visible=? WHERE id=?""",
                 data + (pid,),
             )
         else:
             conn.execute(
                 """INSERT INTO products (name,category,supplier_id,selling_price,opening_stock,
-                   opening_stock_cost,reorder_level,status) VALUES (?,?,?,?,?,?,?,?)""",
+                   opening_stock_cost,reorder_level,status,website_category,image_url,
+                   website_description,is_new_arrival,is_featured,website_visible)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 data,
             )
         conn.commit()
         conn.close()
-        flash("Product saved.")
+        flash("Product saved. Website visibility and sections updated.")
         return redirect(url_for("products_list"))
     suppliers = conn.execute("SELECT * FROM suppliers ORDER BY name").fetchall()
     conn.close()
@@ -130,6 +140,7 @@ def product_form(pid=None):
         product=product,
         suppliers=suppliers,
         categories=get_list("categories"),
+        website_categories=["Necklaces", "Earrings", "Rings", "Bracelets", "Sets"],
     )
 
 
