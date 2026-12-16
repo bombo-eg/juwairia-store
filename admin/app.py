@@ -93,7 +93,7 @@ def dashboard():
 def upload_product_image(upload):
     if not upload or not upload.filename:
         return None
-    filename = upload.filename.rsplit("/", 1)[-1].rsplit("\\\\", 1)[-1]
+    filename = upload.filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
     ext = os.path.splitext(filename)[1].lower()
     allowed = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
     if ext not in allowed:
