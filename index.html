@@ -188,25 +188,18 @@ header .nav .links{color:var(--k)}header .ic{color:var(--k)}
 <div class="cp" id="cp"><div class="ch"><span>Ask JUWAIRIA</span><button id="cx" aria-label="Close">×</button></div><div class="msgs" id="ms"></div><div class="sug" id="sg"></div><form class="cf" id="cf"><input id="ci" placeholder="اسأليني أي حاجة…" aria-label="Message"><button class="btn dk" style="padding:0 20px">Send</button></form></div>
 <div class="toast" id="ts"></div>
 <script>
-const P=[
-{id:1,n:"Nile Drop Necklace",c:"Necklaces",p:2450,m:"18k gold-plated sterling silver, 42 cm",t:"M",s:1,b:1},
-{id:2,n:"Cartouche Pendant",c:"Necklaces",p:3200,m:"Sterling silver, hand-engraved",t:"R",b:1,f:1},
-{id:3,n:"Lotus Statement Collar",c:"Necklaces",p:5900,m:"Gold-plated brass, adjustable",t:"I",f:1},
-{id:4,n:"Scarab Studs",c:"Earrings",p:1350,m:"Sterling silver, 8 mm",t:"E",s:1,b:1},
-{id:5,n:"Hoop Reverie",c:"Earrings",p:1850,m:"18k gold-plated silver, 25 mm",t:"M",b:1,l:1},
-{id:6,n:"Ankh Drop Earrings",c:"Earrings",p:2750,m:"Gold-plated silver, freshwater pearl",t:"R",f:1,l:1},
-{id:7,n:"Sphinx Signet Ring",c:"Rings",p:2900,m:"Sterling silver, sizes 5–9",t:"I",l:1,b:1},
-{id:8,n:"Thin Band Trio",c:"Rings",p:1650,m:"Gold-plated silver, set of three",t:"E",s:1,f:1},
-{id:9,n:"Heartline Ring",c:"Rings",p:1950,m:"Sterling silver, rose quartz",t:"R"},
-{id:10,n:"Papyrus Cuff",c:"Bracelets",p:3400,m:"Gold-plated brass, adjustable",t:"I",s:1,l:1},
-{id:11,n:"Sunline Chain Bracelet",c:"Bracelets",p:1550,m:"18k gold-plated silver, 18 cm",t:"M",s:1},
-{id:12,n:"Eye of Horus Set",c:"Sets",p:4800,m:"Necklace and earrings, sterling silver",t:"E",b:1,s:1}];
+// Public Supabase settings. The anon key is designed for browser use; never put a service-role key here.
+const JUWAIRIA_SUPABASE_URL="https://lweinvdolksphcftotkk.supabase.co";
+const JUWAIRIA_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
+let P=[];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],byId=i=>P.find(x=>x.id==i);
 const fmt=v=>"EGP "+v.toLocaleString("en-US");
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let bag=ls.get("jb",{}),wl=ls.get("jw",[]),filter="all",q="",sort="";
 const toast=m=>{const t=$("#ts");t.textContent=m;t.classList.add("o");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("o"),1800)};
-const card=p=>`<article class="card"><div class="im"><div class="ph"><span>${p.n}<br>assets/images/p${p.id}.jpg</span></div><button class="wl ${wl.includes(p.id)?"on":""}" data-w="${p.id}" aria-label="Wishlist">♥</button></div><div class="act"><button data-qv="${p.id}">Quick view</button><button data-add="${p.id}">Add to bag</button></div><h3>${p.n}</h3><div class="pr">${fmt(p.p)}</div></article>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const safeImg=u=>{try{const x=new URL(u);return ["https:","http:"].includes(x.protocol)?x.href:""}catch(e){return ""}};
+const card=p=>`<article class="card"><div class="im"><div class="ph">${p.image_url?`<img src="${esc(safeImg(p.image_url))}" alt="${esc(p.n)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<span>${esc(p.n)}</span>`}</div><button class="wl ${wl.includes(p.id)?"on":""}" data-w="${p.id}" aria-label="Wishlist">♥</button></div><div class="act"><button data-qv="${p.id}">Quick view</button><button data-add="${p.id}">Add to bag</button></div><h3>${esc(p.n)}</h3><div class="pr">${fmt(p.p)}</div></article>`;
 const fill=(sel,list)=>$(sel).innerHTML=list.map(card).join("")||"<p>No pieces match yet. Try another search or category.</p>";
 function renderAll(){fill("#g-new",P.filter(p=>p.s).slice(0,4));fill("#g-feat",P.filter(p=>p.f).slice(0,2));fill("#g-best",P.filter(p=>p.b).slice(0,4));fill("#g-sum",P.filter(p=>p.l||p.s).slice(0,4));
 let l=P.filter(p=>(filter=="all"||p.c==filter)&&(!q||(p.n+p.c+p.m).toLowerCase().includes(q)));if(sort)l=[...l].sort((a,b)=>sort=="a"?a.p-b.p:b.p-a.p);fill("#g-all",l);
@@ -226,7 +219,7 @@ function showCo(){dMode="co";$("#dt").textContent="Checkout";const tot=Object.ke
 $("#db").innerHTML=`<form id="cof" class="pay"><input required placeholder="Full name" style="width:100%;margin:6px 0"><input required placeholder="Phone (01xxxxxxxxx)" pattern="01[0-9]{9}" style="width:100%;margin:6px 0"><input required placeholder="Address, city, governorate" style="width:100%;margin:6px 0"><label><input type="radio" name="pm" checked>Cash on Delivery</label><label><input type="radio" name="pm">InstaPay (transfer details are sent after you place the order)</label><p style="color:var(--g);font-size:13px">This is a demo storefront. No payment is processed and no order is sent until a backend is connected.</p><button class="btn dk" style="width:100%">Place order · ${fmt(tot)}</button></form>`;$("#df").innerHTML="";
 $("#cof").onsubmit=e=>{e.preventDefault();bag={};save();closeAll();toast("Order received in demo mode")}}
 function qv(id){const p=byId(id),rel=P.filter(x=>x.c!=p.c&&x.t==p.t).slice(0,2);let rv=ls.get("jr",[]).filter(x=>x!=id);ls.set("jr",[id,...rv].slice(0,6));
-$("#qb").innerHTML=`<button class="x" data-close>×</button><div class="ph"><span>${p.n}<br>Gallery · assets/images/p${p.id}.jpg</span></div><div><h3 style="font-size:34px">${p.n}</h3><p class="pr">${fmt(p.p)}</p><p>${p.m}</p><p>In stock · Cash on Delivery or InstaPay</p><span class="q"><button id="qm">−</button><span id="qn">1</span><button id="qp">+</button></span><div style="margin:16px 0;display:flex;gap:8px"><button class="btn dk" id="qa">Add to bag</button><button class="btn" data-w="${p.id}">Wishlist</button></div>${rel.length?"<b>Pairs well with</b>"+rel.map(r=>`<div class="mp" data-qv="${r.id}" style="cursor:pointer"><div class="ph"><span></span></div>${r.n} · ${fmt(r.p)}</div>`).join(""):""}${rv.length?`<p style="color:var(--g);font-size:13px">Recently viewed: ${rv.slice(0,3).map(i=>byId(i).n).join(", ")}</p>`:""}</div>`;
+$("#qb").innerHTML=`<button class="x" data-close>×</button><div class="ph">${p.image_url?`<img src="${esc(safeImg(p.image_url))}" alt="${esc(p.n)}" style="width:100%;height:100%;object-fit:cover">`:`<span>${esc(p.n)}</span>`}</div><div><h3 style="font-size:34px">${esc(p.n)}</h3><p class="pr">${fmt(p.p)}</p><p>${esc(p.m)}</p><p>${Number(p.stock)>0?"In stock":"Currently unavailable"} · Cash on Delivery or InstaPay</p><span class="q"><button id="qm">−</button><span id="qn">1</span><button id="qp">+</button></span><div style="margin:16px 0;display:flex;gap:8px"><button class="btn dk" id="qa">Add to bag</button><button class="btn" data-w="${p.id}">Wishlist</button></div>${rel.length?"<b>Pairs well with</b>"+rel.map(r=>`<div class="mp" data-qv="${r.id}" style="cursor:pointer"><div class="ph"><span></span></div>${r.n} · ${fmt(r.p)}</div>`).join(""):""}${rv.length?`<p style="color:var(--g);font-size:13px">Recently viewed: ${rv.slice(0,3).map(i=>byId(i).n).join(", ")}</p>`:""}</div>`;
 $("#qv").classList.add("o");$("#dim").classList.add("o");let n=1;$("#qm").onclick=()=>$("#qn").textContent=n=Math.max(1,n-1);$("#qp").onclick=()=>$("#qn").textContent=++n;$("#qa").onclick=()=>{add(id,n);closeAll()}}
 /* global clicks */
 document.addEventListener("click",e=>{const t=e.target.closest("[data-add],[data-qv],[data-w],[data-q],[data-f],[data-close]");
@@ -288,5 +281,20 @@ say("The live JUWAIRIA concierge isn’t connected yet. Here’s what I can find
 $("#cl").onclick=()=>{$("#cp").classList.add("o");$("#cl").style.display="none";if(!ms.children.length)say("أهلاً بيكي. أنا جويرية. قوليلي بتدوري على إيه، وأنا أختارلك.")};
 $("#cx").onclick=()=>{$("#cp").classList.remove("o");$("#cl").style.display=""};
 $("#cf").onsubmit=e=>{e.preventDefault();const v=$("#ci").value.trim();if(v){$("#ci").value="";ask(v)}};
-renderAll();qStart();
+async function loadLiveCatalog(){
+  const configured=!JUWAIRIA_SUPABASE_URL.includes("YOUR-PROJECT")&&!JUWAIRIA_SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+  if(!configured){console.warn("JUWAIRIA Supabase public settings are not configured.");return}
+  try{
+    const endpoint=JUWAIRIA_SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/storefront_products?select=id,name,category,price,description,image_url,stock,is_new_arrival,is_featured&order=id.desc";
+    const response=await fetch(endpoint,{headers:{apikey:JUWAIRIA_SUPABASE_ANON_KEY,Authorization:"Bearer "+JUWAIRIA_SUPABASE_ANON_KEY}});
+    if(!response.ok)throw new Error("Catalog request failed: "+response.status);
+    const rows=await response.json();
+    P=rows.map(x=>({id:Number(x.id),n:x.name,c:x.category||"Sets",p:Number(x.price)||0,m:x.description||"",t:"M",s:x.is_new_arrival?1:0,b:false,f:x.is_featured?1:0,l:0,image_url:safeImg(x.image_url),stock:Number(x.stock)||0}));
+    const valid=new Set(P.map(x=>String(x.id)));
+    bag=Object.fromEntries(Object.entries(bag).filter(([id])=>valid.has(String(id))));
+    wl=wl.filter(id=>valid.has(String(id)));
+    save();renderAll();qStart();
+  }catch(error){console.error(error);toast("The live product catalog could not be loaded.")}
+}
+loadLiveCatalog();
 </script></body></html>
