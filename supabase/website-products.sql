@@ -78,3 +78,17 @@ from public.products
 where active=true and website_visible=true;
 
 grant select on public.storefront_products to anon, authenticated;
+
+-- Public delivery for catalog images. Uploads are performed only by the local Flask
+-- server using SUPABASE_SERVICE_ROLE_KEY from its uncommitted .env file.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('product-images','product-images',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set
+  public=true,
+  file_size_limit=excluded.file_size_limit,
+  allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Public read JUWAIRIA product images" on storage.objects;
+create policy "Public read JUWAIRIA product images"
+on storage.objects for select to anon, authenticated
+using (bucket_id='product-images');
