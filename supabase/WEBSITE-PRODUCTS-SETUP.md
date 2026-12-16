@@ -6,7 +6,7 @@ The storefront now reads visible products from the shared Supabase catalog. It d
 
 Run the existing storefront base schema and checkout migration first, then run the Accessories Manager compatibility migration. Finally run `supabase/website-products.sql` in the Supabase SQL Editor.
 
-The website-products migration adds the website display fields and creates the read-only `public.storefront_products` view. Do not run it before the existing `public.products` table and `abm.products` compatibility view exist.
+The website-products migration adds the website display fields and creates the read-only `public.storefront_products` view. Existing products stay hidden from the storefront until you explicitly enable **Show on website** in Admin. Do not run it before the existing `public.products` table and `abm.products` compatibility view exist.
 
 ## Public browser key
 
