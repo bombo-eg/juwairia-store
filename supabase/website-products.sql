@@ -7,7 +7,7 @@ alter table public.products add column if not exists image_url text;
 alter table public.products add column if not exists website_description text;
 alter table public.products add column if not exists is_new_arrival boolean not null default false;
 alter table public.products add column if not exists is_featured boolean not null default false;
-alter table public.products add column if not exists website_visible boolean not null default true;
+alter table public.products add column if not exists website_visible boolean not null default false;
 
 -- Extend the manager compatibility view without changing its existing column order.
 create or replace view abm.products as
@@ -34,7 +34,7 @@ begin
       coalesce(new.opening_stock,0)::integer,coalesce(new.status,'Active') <> 'Inactive',
       coalesce(new.website_description,''),new.website_category,new.image_url,
       new.website_description,coalesce(new.is_new_arrival,false),
-      coalesce(new.is_featured,false),coalesce(new.website_visible,true)
+      coalesce(new.is_featured,false),coalesce(new.website_visible,false)
     ) returning id into v_id;
     insert into abm.product_meta(product_id,supplier_id,opening_stock,opening_stock_cost,reorder_level)
     values(v_id,new.supplier_id,coalesce(new.opening_stock,0),coalesce(new.opening_stock_cost,0),coalesce(new.reorder_level,0));
