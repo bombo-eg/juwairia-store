@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-title">{{ 'Edit' if product else 'Add' }} Product</div>
 <div class="card" style="max-width:760px;">
-<form method="post">
+<form method="post" enctype="multipart/form-data">
   <div class="field"><label>Product Name</label>
     <input name="name" required value="{{ product.name if product else '' }}"></div>
   <div class="form-grid">
@@ -41,9 +41,12 @@
       <option value="">— Select category —</option>
       {% for c in website_categories %}<option value="{{ c }}" {{ 'selected' if product and product.website_category==c }}>{{ c }}</option>{% endfor %}
     </select></div>
-  <div class="field"><label>Product Image URL</label>
-    <input type="url" name="image_url" placeholder="https://..." value="{{ product.image_url if product and product.image_url else '' }}">
-    <small>Use a public image URL for now. Direct image upload will be connected through secure Supabase Storage next.</small></div>
+  <div class="field"><label>Upload Product Image (JPG, PNG, WEBP · max 5 MB)</label>
+    <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+    {% if product and product.image_url %}<small>Current image: <a href="{{ product.image_url }}" target="_blank" rel="noopener">Open image</a></small>{% endif %}
+    <small>New upload replaces the current image. The file is stored in the private server-to-Supabase Storage flow.</small></div>
+  <div class="field"><label>Or use an existing public Image URL</label>
+    <input type="url" name="image_url" placeholder="https://..." value="{{ product.image_url if product and product.image_url else '' }}"></div>
   <div class="field"><label>Website Description</label>
     <textarea name="website_description" rows="3" style="width:100%">{{ product.website_description if product and product.website_description else '' }}</textarea></div>
   <div class="form-grid">
