@@ -17,13 +17,23 @@ The website-products migration adds the website display fields and creates the r
 
 The project URL is already configured in `index.html`. A publishable/anon key is intended for browser use; the website reads only the filtered `storefront_products` view.
 
+## Secure image uploads from Admin
+
+Add these two values to the local Admin `.env` file only (never commit or send them in chat):
+```env
+SUPABASE_URL=https://lweinvdolksphcftotkk.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SECRET_SERVICE_ROLE_KEY
+```
+The service-role key is used only by the local Flask server to upload files. It must never be placed in `index.html`, JavaScript, or GitHub. Restart the Admin after changing `.env`. The migration creates a public-read image bucket; browser visitors can read product images, but only the server can upload them.
+
 ## Admin usage
 
 In Admin → Products → Add Product/Edit:
 - Keep Inventory Category for the manager's stock and reports.
 - Choose Website Category to place the item in the storefront's category filters.
-- Add a public Product Image URL and Website Description.
+- Upload a JPG, PNG, or WEBP image (maximum 5 MB), or add an existing public image URL.
+- Add a Website Description.
 - Toggle New Arrival, Featured, and Show on website.
 - Save. The storefront reads the published catalog from Supabase on page load.
 
-Image URL entry is included in this first pass. Secure image-file upload to Supabase Storage is a separate next step; do not put a service-role key in browser code.
+The Admin uploads images server-side to Supabase Storage. Never expose the service-role key in browser code.
