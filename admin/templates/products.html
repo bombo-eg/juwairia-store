@@ -10,7 +10,7 @@
 
 <div class="table-wrap">
 <table>
-<tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Avg Cost</th><th>Inventory Value</th><th>Status</th><th></th></tr>
+<tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Avg Cost</th><th>Inventory Value</th><th>Stock Status</th><th>Website</th><th></th></tr>
 {% for p in products %}
 <tr>
   <td>{{ p.name }}</td>
@@ -23,6 +23,11 @@
     {% if p.stock_status == 'OUT OF STOCK' %}<span class="badge badge-red">Out of Stock</span>
     {% elif p.stock_status == 'LOW STOCK' %}<span class="badge badge-amber">Low Stock</span>
     {% else %}<span class="badge badge-green">In Stock</span>{% endif %}
+  </td>
+  <td>
+    {% if p.website_visible and p.status == 'Active' %}<span class="badge badge-green">Visible</span>{% else %}<span class="badge badge-amber">Hidden</span>{% endif %}
+    {% if p.is_new_arrival %}<small> · New</small>{% endif %}
+    {% if p.is_featured %}<small> · Featured</small>{% endif %}
   </td>
   <td>
     <a class="link" href="{{ url_for('product_form', pid=p.id) }}">Edit</a>
