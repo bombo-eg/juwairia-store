@@ -18,6 +18,7 @@ FILES = {
     "admin/templates/base.html": "templates/base.html",
     "admin/templates/product_form.html": "templates/product_form.html",
     "admin/templates/products.html": "templates/products.html",
+    "admin/templates/updates.html": "templates/updates.html",
     "supabase/website-products.sql": "supabase/website-products.sql",
 }
 
