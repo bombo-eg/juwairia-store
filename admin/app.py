@@ -5,12 +5,16 @@ load_dotenv()
 import socket
 import csv
 import io
+import uuid
+import urllib.request
+import urllib.error
 from datetime import datetime, date
 
 from flask import Flask, render_template, request, redirect, url_for, flash, send_file, session
 
 from db import init_db, get_conn, backup_db, get_list, DEFAULT_LISTS
 from logic import product_costing, all_products_with_stock, order_totals, dashboard_kpis
+from updater import get_update_status, pull_updates
 
 app = Flask(__name__)
 app.secret_key = os.getenv("APP_SECRET_KEY", "")
@@ -595,6 +599,24 @@ def settings_delete(list_name, value):
     conn.commit()
     conn.close()
     return redirect(url_for("settings"))
+
+
+
+# ---------------------------------------------------------------- Local GitHub Updates
+@app.route("/updates", methods=["GET", "POST"])
+def updates():
+    if request.method == "POST":
+        try:
+            result = pull_updates()
+            if result.get("updated"):
+                flash("Updates pulled successfully. Restart JUWAIRIA Accessories Manager to load the new Python code.")
+            else:
+                flash("Your local app is already up to date.")
+        except Exception as exc:
+            flash("Update failed: " + str(exc))
+        return redirect(url_for("updates"))
+    status = get_update_status()
+    return render_template("updates.html", status=status)
 
 
 # ---------------------------------------------------------------- Backup / Export
