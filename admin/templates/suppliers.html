@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Suppliers</div>
+    <div class="page-sub">Totals are calculated automatically from Purchases.</div>
+  </div>
+  <a class="btn" href="{{ url_for('supplier_form') }}">+ Add Supplier</a>
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Name</th><th>Phone</th><th>Total Purchases</th><th>Paid</th><th>Due</th><th># Purchases</th><th></th></tr>
+{% for s in suppliers %}
+<tr>
+  <td>{{ s.name }}</td><td>{{ s.phone }}</td>
+  <td>{{ s.total_purchases }}</td><td>{{ s.amount_paid }}</td>
+  <td>{{ s.amount_due }}</td><td>{{ s.num_purchases }}</td>
+  <td><a class="link" href="{{ url_for('supplier_form', sid=s.id) }}">Edit</a></td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

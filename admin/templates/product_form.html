@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">{{ 'Edit' if product else 'Add' }} Product</div>
+<div class="card" style="max-width:760px;">
+<form method="post" enctype="multipart/form-data">
+  <div class="field"><label>Product Name</label>
+    <input name="name" required value="{{ product.name if product else '' }}"></div>
+  <div class="form-grid">
+    <div class="field"><label>Inventory Category</label>
+      <select name="category">
+        {% for c in categories %}<option {{ 'selected' if product and product.category==c }}>{{ c }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label>Supplier</label>
+      <select name="supplier_id">
+        <option value="">—</option>
+        {% for s in suppliers %}<option value="{{ s.id }}" {{ 'selected' if product and product.supplier_id==s.id }}>{{ s.name }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Selling Price (EGP)</label>
+      <input type="number" min="0" step="0.01" name="selling_price" value="{{ product.selling_price if product else 0 }}"></div>
+    <div class="field"><label>Reorder Level</label>
+      <input type="number" min="0" step="1" name="reorder_level" value="{{ product.reorder_level if product else 0 }}"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Opening Stock</label>
+      <input type="number" min="0" step="1" name="opening_stock" value="{{ product.opening_stock if product else 0 }}"></div>
+    <div class="field"><label>Opening Stock Cost/Unit</label>
+      <input type="number" min="0" step="0.01" name="opening_stock_cost" value="{{ product.opening_stock_cost if product else 0 }}"></div>
+  </div>
+  <div class="field"><label>Inventory Status</label>
+    <select name="status">
+      <option {{ 'selected' if not product or product.status=='Active' }}>Active</option>
+      <option {{ 'selected' if product and product.status=='Discontinued' }}>Discontinued</option>
+    </select></div>
+
+  <hr style="border:0;border-top:1px solid var(--border,#ddd);margin:24px 0">
+  <h3 style="margin-bottom:14px">Website Display</h3>
+  <div class="field"><label>Website Category</label>
+    <select name="website_category">
+      <option value="">— Select category —</option>
+      {% for c in website_categories %}<option value="{{ c }}" {{ 'selected' if product and product.website_category==c }}>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label>Upload Product Image (JPG, PNG, WEBP · max 5 MB)</label>
+    <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp">
+    {% if product and product.image_url %}<small>Current image: <a href="{{ product.image_url }}" target="_blank" rel="noopener">Open image</a></small>{% endif %}
+    <small>New upload replaces the current image. The file is stored in the private server-to-Supabase Storage flow.</small></div>
+  <div class="field"><label>Or use an existing public Image URL</label>
+    <input type="url" name="image_url" placeholder="https://..." value="{{ product.image_url if product and product.image_url else '' }}"></div>
+  <div class="field"><label>Website Description</label>
+    <textarea name="website_description" rows="3" style="width:100%">{{ product.website_description if product and product.website_description else '' }}</textarea></div>
+  <div class="form-grid">
+    <label><input type="checkbox" name="is_new_arrival" {{ 'checked' if product and product.is_new_arrival }}> New Arrival</label>
+    <label><input type="checkbox" name="is_featured" {{ 'checked' if product and product.is_featured }}> Featured</label>
+  </div>
+  <div class="field"><label><input type="checkbox" name="website_visible" {{ 'checked' if not product or product.website_visible }}> Show on website</label></div>
+
+  <button class="btn" type="submit">Save Product</button>
+  <a class="btn btn-secondary" href="{{ url_for('products_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

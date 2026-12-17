@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Returns</div>
+    <div class="page-sub">Set Restocked to Yes to automatically add the quantity back into inventory.</div>
+  </div>
+  <a class="btn" href="{{ url_for('return_form') }}">+ Add Return</a>
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Date</th><th>Product</th><th>Qty</th><th>Reason</th><th>Refund</th><th>Restocked</th></tr>
+{% for r in returns %}
+<tr>
+  <td>{{ r.date }}</td><td>{{ r.product_name }}</td><td>{{ r.quantity }}</td>
+  <td>{{ r.reason }}</td><td>{{ r.refund_amount }}</td>
+  <td>{% if r.restocked=='Yes' %}<span class="badge badge-green">Yes</span>{% else %}<span class="badge badge-gray">No</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

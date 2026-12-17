@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">{{ 'Edit' if order else 'Add' }} Order</div>
+<div class="card" style="max-width:700px;">
+<form method="post">
+  <div class="form-grid">
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{ order.date if order else today }}" required></div>
+    <div class="field"><label>Payment Method</label>
+      <select name="payment_method">{% for m in payment_methods %}<option {{ 'selected' if order and order.payment_method==m }}>{{ m }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Customer Name</label><input name="customer_name" value="{{ order.customer_name if order else '' }}"></div>
+    <div class="field"><label>Customer Phone</label><input name="customer_phone" value="{{ order.customer_phone if order else '' }}"></div>
+  </div>
+  <div class="field"><label>Address</label><input name="address" value="{{ order.address if order else '' }}"></div>
+  <div class="form-grid">
+    <div class="field"><label>Order Status</label>
+      <select name="status">{% for s in statuses %}<option {{ 'selected' if order and order.status==s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Shipping Company</label>
+      <select name="shipping_company">{% for s in shipping_companies %}<option {{ 'selected' if order and order.shipping_company==s }}>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="form-grid-3">
+    <div class="field"><label>Shipping Cost Paid</label><input type="number" step="0.01" name="shipping_cost" value="{{ order.shipping_cost if order else 0 }}"></div>
+    <div class="field"><label>Customer Shipping Charge</label><input type="number" step="0.01" name="customer_shipping_charge" value="{{ order.customer_shipping_charge if order else 0 }}"></div>
+    <div class="field"><label>Discount</label><input type="number" step="0.01" name="discount" value="{{ order.discount if order else 0 }}"></div>
+  </div>
+  <div class="form-grid-3">
+    <div class="field"><label>Gift Cost</label><input type="number" step="0.01" name="gift_cost" value="{{ order.gift_cost if order else 0 }}"></div>
+    <div class="field"><label>Packaging Cost</label><input type="number" step="0.01" name="packaging_cost" value="{{ order.packaging_cost if order else 0 }}"></div>
+    <div class="field"><label>Amount Collected</label><input type="number" step="0.01" name="amount_collected" value="{{ order.amount_collected if order else 0 }}"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Settlement Date (COD only)</label><input type="date" name="settlement_date" value="{{ order.settlement_date if order else '' }}"></div>
+    <div class="field"><label>Settlement Status</label>
+      <select name="settlement_status">{% for s in settlement_statuses %}<option {{ 'selected' if order and order.settlement_status==s }}>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label>Notes</label><textarea name="notes" rows="2">{{ order.notes if order else '' }}</textarea></div>
+  <button class="btn" type="submit">Save Order</button>
+  <a class="btn btn-secondary" href="{{ url_for('orders_list') }}">Cancel</a>
+</form>
+</div>
+{% endblock %}

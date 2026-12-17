@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">Reports</div>
+<div class="page-sub">Monthly summary — updates automatically as orders and expenses are added.</div>
+
+<div class="table-wrap">
+<table>
+<tr><th>Month</th><th>Orders</th><th>Revenue</th><th>COGS</th><th>Gross Profit</th><th>Net Profit</th></tr>
+{% for r in rows %}
+<tr>
+  <td>{{ r.month }}</td><td>{{ r.orders }}</td><td>{{ r.revenue }}</td>
+  <td>{{ r.cogs }}</td><td>{{ r.gross_profit }}</td><td>{{ r.net_profit }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <b>Export data</b>
+  <p style="color:var(--muted); font-size:13px;">Download any table as a CSV file (opens in Excel):</p>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    {% for t in ['products','suppliers','purchases','orders','order_items','expenses','returns'] %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('export_csv', table=t) }}">{{ t }}.csv</a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

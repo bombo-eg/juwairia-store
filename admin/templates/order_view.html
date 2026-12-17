@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Order #{{ order.id }} — {{ order.customer_name }}</div>
+    <div class="page-sub">{{ order.date }} · {{ order.payment_method }} · {{ order.status }}</div>
+  </div>
+  <div>
+    <a class="btn btn-secondary" href="{{ url_for('order_form', oid=order.id) }}">Edit Order</a>
+    <form style="display:inline" method="post" action="{{ url_for('order_delete', oid=order.id) }}" onsubmit="return confirm('Delete this whole order?')">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns: repeat(5,1fr);">
+  <div class="kpi"><div class="label">Revenue</div><div class="value">{{ totals.total_order_revenue }}</div></div>
+  <div class="kpi"><div class="label">COGS</div><div class="value">{{ totals.total_cogs }}</div></div>
+  <div class="kpi"><div class="label">Gross Profit</div><div class="value">{{ totals.gross_profit }}</div></div>
+  <div class="kpi"><div class="label">Net Profit</div><div class="value">{{ totals.net_profit }}</div></div>
+  <div class="kpi"><div class="label">Amount Pending</div><div class="value">{{ totals.amount_pending }}</div></div>
+</div>
+
+<div class="card">
+  <b>Products in this order</b>
+  <div class="table-wrap" style="margin-top:10px;">
+  <table>
+  <tr><th>Product</th><th>Qty</th><th>Price</th><th>Unit Cost</th><th>Revenue</th><th></th></tr>
+  {% for i in items %}
+  <tr>
+    <td>{{ i.product_name }}</td><td>{{ i.quantity }}</td><td>{{ i.selling_price }}</td>
+    <td>{{ i.unit_cost }}</td><td>{{ (i.quantity*i.selling_price)|round(2) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('order_item_delete', oid=order.id, iid=i.id) }}">
+        <button class="link" style="background:none;border:none;color:var(--red);cursor:pointer;padding:0;">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </table>
+  </div>
+
+  <form method="post" action="{{ url_for('order_item_add', oid=order.id) }}" style="margin-top:14px; display:flex; gap:10px; align-items:end;">
+    <div class="field" style="margin-bottom:0; flex:2;"><label>Product</label>
+      <select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ p.selling_price }} EGP)</option>{% endfor %}</select></div>
+    <div class="field" style="margin-bottom:0; flex:1;"><label>Quantity</label><input type="number" step="1" name="quantity" required></div>
+    <button class="btn" type="submit">+ Add Product</button>
+  </form>
+  <p style="color:var(--muted); font-size:12px; margin-top:8px;">Price & cost are pulled automatically from the Products page — you only choose quantity.</p>
+</div>
+{% endblock %}

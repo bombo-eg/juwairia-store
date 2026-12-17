@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">Settings</div>
+<div class="page-sub">Edit the dropdown lists used across the app. Changes apply everywhere immediately.</div>
+
+<div style="display:grid; grid-template-columns: repeat(2,1fr); gap:16px;">
+{% for list_name, values in lists.items() %}
+  <div class="card">
+    <b>{{ list_name.replace('_',' ').title() }}</b>
+    <ul style="padding-left:18px; font-size:13.5px;">
+      {% for v in values %}
+        <li>{{ v }}
+          <form style="display:inline" method="post" action="{{ url_for('settings_delete', list_name=list_name, value=v) }}">
+            <button class="link" style="background:none;border:none;color:var(--red);cursor:pointer;padding:0;font-size:12px;">✕</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+    <form method="post" style="display:flex; gap:6px;">
+      <input type="hidden" name="list_name" value="{{ list_name }}">
+      <input name="value" placeholder="Add new value" style="flex:1;">
+      <button class="btn btn-sm" type="submit">Add</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Juwairia — Business Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h1>Juwairia</h1>
+    <div style="padding:0 20px 16px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.4); border-bottom:1px solid rgba(255,255,255,.15); margin-bottom:6px;">Business Manager</div>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">📊 Dashboard</a>
+
+    <div class="section-label">Catalog</div>
+    <a href="{{ url_for('products_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('product') }}">📦 Products</a>
+    <a href="{{ url_for('suppliers_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('supplier') }}">🏭 Suppliers</a>
+
+    <div class="section-label">Daily Entry</div>
+    <a href="{{ url_for('purchases_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('purchase') }}">🧾 Purchases</a>
+    <a href="{{ url_for('orders_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('order') }}">🛒 Orders</a>
+    <a href="{{ url_for('expenses_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('expense') }}">💸 Expenses</a>
+    <a href="{{ url_for('returns_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('return') }}">↩️ Returns</a>
+    <a href="{{ url_for('adjustments') }}" class="{{ 'active' if request.endpoint=='adjustments' }}">🔄 Stock Adjustments</a>
+
+    <div class="section-label">Money</div>
+    <a href="{{ url_for('cod_tracking') }}" class="{{ 'active' if request.endpoint=='cod_tracking' }}">🚚 COD Tracking</a>
+    <a href="{{ url_for('capital') }}" class="{{ 'active' if request.endpoint=='capital' }}">🏦 Capital</a>
+    <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint=='reports' }}">📈 Reports</a>
+
+    <div class="section-label">System</div>
+    <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint=='settings' }}">⚙️ Settings</a>
+  </div>
+
+  <div class="main">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+</body>
+</html>

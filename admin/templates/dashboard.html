@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">Dashboard</div>
+<div class="page-sub">Live snapshot — updates automatically as you enter data.</div>
+
+<div class="network-box">
+  🌐 <b>Share with your partner:</b> on their phone/laptop (same Wi-Fi), open
+  <b>http://{{ local_ip() }}:5000</b>
+</div>
+
+<form class="filters" method="get">
+  <select name="preset" onchange="this.form.submit()">
+    {% for p in presets %}
+      <option value="{{ p }}" {{ 'selected' if p==preset }}>{{ p }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if kpis.low_stock %}
+<div class="alert-box danger">
+  ⚠️ <b>{{ kpis.low_stock|length }} product(s) need restocking:</b>
+  {% for p in kpis.low_stock %}{{ p.name }} ({{ p.stock_status }}){{ ", " if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+{% if kpis.pending_cod > 0 %}
+<div class="alert-box">
+  🚚 <b>{{ kpis.pending_cod }} EGP</b> in Cash-on-Delivery money is still pending collection.
+  <a class="link" href="{{ url_for('cod_tracking') }}">View COD Tracking →</a>
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Total Sales</div><div class="value">{{ kpis.total_sales }}</div></div>
+  <div class="kpi"><div class="label">Gross Profit</div><div class="value">{{ kpis.gross_profit }}</div></div>
+  <div class="kpi"><div class="label">Total Expenses</div><div class="value">{{ kpis.expenses_total }}</div></div>
+  <div class="kpi"><div class="label">Net Profit</div><div class="value">{{ kpis.net_profit }}</div></div>
+
+  <div class="kpi"><div class="label">Inventory Value</div><div class="value">{{ kpis.inventory_value }}</div></div>
+  <div class="kpi"><div class="label">Available Cash</div><div class="value">{{ kpis.available_cash }}</div></div>
+  <div class="kpi {{ 'warn' if kpis.pending_cod > 0 }}"><div class="label">Pending COD</div><div class="value">{{ kpis.pending_cod }}</div></div>
+  <div class="kpi"><div class="label">Owner Capital</div><div class="value">{{ kpis.total_capital }}</div></div>
+
+  <div class="kpi"><div class="label">Total Orders</div><div class="value">{{ kpis.total_orders }}</div></div>
+  <div class="kpi"><div class="label">Delivered</div><div class="value">{{ kpis.delivered_orders }}</div></div>
+  <div class="kpi"><div class="label">Pending</div><div class="value">{{ kpis.pending_orders }}</div></div>
+  <div class="kpi"><div class="label">Cancelled</div><div class="value">{{ kpis.cancelled_orders }}</div></div>
+
+  <div class="kpi"><div class="label">Units Sold</div><div class="value">{{ kpis.units_sold }}</div></div>
+  <div class="kpi"><div class="label">Avg Order Value</div><div class="value">{{ kpis.avg_order_value }}</div></div>
+</div>
+
+<div class="card">
+  <b>Automatic backups</b>
+  <p style="color:var(--muted); font-size:13px;">A backup copy is saved to the <code>/backups</code> folder every time the app starts. You can also make one right now:</p>
+  <form method="post" action="{{ url_for('backup_now') }}">
+    <button class="btn btn-secondary" type="submit">💾 Backup Now</button>
+  </form>
+</div>
+{% endblock %}
