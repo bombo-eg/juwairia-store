@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-actions">
+  <div>
+    <div class="page-title">Pull Updates</div>
+    <div class="page-sub">Download the latest approved JUWAIRIA admin changes from GitHub.</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <h3 style="margin-top:0">GitHub Connection</h3>
+  <p><strong>Branch:</strong> {{ status.branch }}</p>
+  <p><strong>Local version:</strong> <code>{{ status.local_version }}</code></p>
+  {% if status.ok %}
+    <p><strong>Latest GitHub version:</strong> <code>{{ status.remote_version[:12] }}</code></p>
+    {% if status.update_available %}
+      <span class="badge badge-amber">Update available</span>
+    {% else %}
+      <span class="badge badge-green">Up to date</span>
+    {% endif %}
+  {% else %}
+    <span class="badge badge-red">Connection problem</span>
+    <p>{{ status.error }}</p>
+  {% endif %}
+  <hr style="border:0;border-top:1px solid var(--border,#ddd);margin:22px 0">
+  <p>Before updating, the app creates a backup of every file it replaces. Your .env, virtual environment, and Supabase database are not changed.</p>
+  <form method="post" onsubmit="return confirm('Pull the latest files from GitHub? A backup will be created first.')">
+    <button class="btn" type="submit" {% if not status.ok or not status.update_available %}disabled{% endif %}>⬇️ Pull Updates</button>
+  </form>
+  <small style="display:block;margin-top:14px;color:var(--muted,#777)">After a successful pull, close and restart the local app so Python changes take effect.</small>
+</div>
+{% endblock %}
