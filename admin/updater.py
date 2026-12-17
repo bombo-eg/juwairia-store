@@ -1,17 +1,17 @@
 from pathlib import Path
 from datetime import datetime
 from urllib.request import Request, urlopen
+import base64
 import json
 import shutil
+import subprocess
 
 REPOSITORY = "bombo-eg/juwairia-store"
 BRANCH = "website-product-control-integrated"
 ROOT = Path(__file__).resolve().parent
 VERSION_FILE = ROOT / ".github_version"
-RAW_BASE = f"https://raw.githubusercontent.com/{REPOSITORY}/{BRANCH}/"
-API_URL = f"https://api.github.com/repos/{REPOSITORY}/commits/{BRANCH}"
+API_BASE = f"https://api.github.com/repos/{REPOSITORY}"
 
-# Only these application files can be replaced by the pull operation.
 FILES = {
     "admin/app.py": "app.py",
     "admin/updater.py": "updater.py",
@@ -22,14 +22,51 @@ FILES = {
     "supabase/website-products.sql": "supabase/website-products.sql",
 }
 
-def _read_url(url):
-    request = Request(url, headers={"User-Agent": "JUWAIRIA-Local-Updater", "Accept": "application/vnd.github+json"})
-    with urlopen(request, timeout=30) as response:
+def _github_token():
+    # Reuse the user's existing GitHub CLI or Git Credential Manager login.
+    try:
+        result = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except Exception:
+        pass
+    try:
+        result = subprocess.run(
+            ["git", "credential", "fill"],
+            input="protocol=https\nhost=github.com\n\n",
+            capture_output=True, text=True, timeout=15,
+        )
+        if result.returncode == 0:
+            for line in result.stdout.splitlines():
+                if line.startswith("password="):
+                    return line.split("=", 1)[1].strip()
+    except Exception:
+        pass
+    return ""
+
+def _api_get(url):
+    headers = {
+        "User-Agent": "JUWAIRIA-Local-Updater",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    token = _github_token()
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = Request(url, headers=headers)
+    with urlopen(req, timeout=40) as response:
         return response.read()
 
 def get_remote_version():
-    payload = json.loads(_read_url(API_URL).decode("utf-8"))
+    payload = json.loads(_api_get(API_BASE + "/commits/" + BRANCH).decode("utf-8"))
     return payload["sha"]
+
+def _download_repo_file(path, ref):
+    url = API_BASE + "/contents/" + path + "?ref=" + ref
+    payload = json.loads(_api_get(url).decode("utf-8"))
+    if payload.get("encoding") != "base64" or not payload.get("content"):
+        raise RuntimeError("GitHub did not return file content for " + path)
+    return base64.b64decode(payload["content"])
 
 def get_update_status():
     try:
@@ -60,7 +97,7 @@ def pull_updates():
 
     downloads = {}
     for remote_path, local_path in FILES.items():
-        downloads[local_path] = _read_url(RAW_BASE + remote_path)
+        downloads[local_path] = _download_repo_file(remote_path, remote_version)
 
     backup = ROOT / "backups" / ("github-pull-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
     backup.mkdir(parents=True, exist_ok=True)
